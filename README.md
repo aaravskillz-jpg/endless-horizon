@@ -1,0 +1,42 @@
+# Endless Horizon
+
+An endless time-attack racing game that runs in any web browser. There's nothing to install: open `index.html` or play the GitHub Pages link.
+
+Start 8th of 8, pass the rivals, beat the clock to every checkpoint and keep your car in one piece. The road never ends. It loops through Sunset Coast, Pine Ridge (rain and tunnels), Neon City (night, underpasses) and Frost Pass (snow).
+
+## Features
+
+- **8 cars, each with a perk.** Some unlock as your best score rises:
+  - Vela GT (balanced)
+  - Kei-Pop (tiny micro truck that fits through gaps)
+  - Roadster 89 (nitro lasts longer)
+  - Dirt Hatch (rally car, barely slows off-road)
+  - Brute V8 (takes less damage)
+  - Drift Ronin (near misses score double)
+  - Shard EV (single gear, instant torque)
+  - Kestrel R (fastest top speed)
+- **Three cameras:** chase, far chase and cockpit. Field of view widens with speed and nitro.
+- **6-speed gearbox:** automatic or manual, with a working tachometer.
+- **Car damage:** smoke and fire as the car takes hits.
+- **Seven rival racers:** live position, name tags and overtaking bonuses.
+- **Checkpoint timer:** green highway gantry signs, speed-limit signs and km markers along the road.
+- **Police pursuits:** pass a cruiser too fast and it chases you.
+- **Power-ups:** nitro, shield, magnet, double score, repair and extra time. Near-miss combos fill your nitro.
+- **Keyboard and touch controls:** works on phones and tablets.
+
+## Controls
+
+| Key | Action |
+| --- | --- |
+| ← → or A D | Steer (the car accelerates on its own) |
+| ↓ or S | Brake |
+| Space | Nitro (needs 30% charge) |
+| E / Q | Shift up / down (manual gearbox) |
+| C | Change camera |
+| P / M | Pause / sound |
+
+On phones, use the on-screen buttons.
+
+## Run it
+
+Open `index.html` in a browser. Fonts load from Google Fonts when you're online. Offline, the game still works with system fonts.
