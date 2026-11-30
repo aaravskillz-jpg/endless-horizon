@@ -16,6 +16,7 @@ Start 8th of 8, pass the rivals, beat the clock to every checkpoint and keep you
   - Shard EV (single gear, instant torque)
   - Kestrel R (fastest top speed)
 - **Three cameras:** chase, far chase and cockpit. Field of view widens with speed and nitro.
+- **Car physics:** momentum and tyre grip, sliding when you corner too fast, less grip in rain, snow and sand, slowing uphill and speeding up downhill, slipstream behind other cars, body roll and brake dive, and brake-and-steer drifting for points.
 - **6-speed gearbox:** automatic or manual, with a working tachometer.
 - **Car damage:** smoke and fire as the car takes hits.
 - **Seven rival racers:** live position, name tags and overtaking bonuses.
@@ -32,6 +33,7 @@ Start 8th of 8, pass the rivals, beat the clock to every checkpoint and keep you
 | --- | --- |
 | ← → or A D | Steer (the car accelerates on its own) |
 | ↓ or S | Brake |
+| ↓ + ← / → | Drift (at speed) |
 | Space | Nitro (needs 30% charge) |
 | E / Q | Shift up / down (manual gearbox) |
 | C | Change camera |
