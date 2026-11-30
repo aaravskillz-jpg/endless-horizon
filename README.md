@@ -22,6 +22,8 @@ Start 8th of 8, pass the rivals, beat the clock to every checkpoint and keep you
 - **Checkpoint timer:** green highway gantry signs, speed-limit signs and km markers along the road.
 - **Police pursuits:** pass a cruiser too fast and it chases you.
 - **Power-ups:** nitro, shield, magnet, double score, repair and extra time. Near-miss combos fill your nitro.
+- **Difficulty modes:** Chill, Normal and Insane. Unlock new start regions by reaching them.
+- **Records and badges:** career stats, your top 5 runs and 12 badges to earn, all saved in your browser.
 - **Keyboard and touch controls:** works on phones and tablets.
 
 ## Controls
