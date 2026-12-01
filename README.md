@@ -2,7 +2,7 @@
 
 An endless time-attack racing game that runs in any web browser. There's nothing to install: open `index.html` or play the GitHub Pages link.
 
-Start 8th of 8, pass the rivals, beat the clock to every checkpoint and keep your car in one piece. The road never ends. It loops through Sunset Coast, Pine Ridge (rain and tunnels), Neon City (night, underpasses) and Frost Pass (snow).
+Start 8th of 8, pass the rivals, beat the clock to every checkpoint and keep your car in one piece. The road never ends. Every 2 km you enter a new region: Sunset Coast, Pine Ridge (rain and tunnels), Neon City (night, underpasses), Frost Pass (snow), Red Canyon (cacti and mesas), Sakura Hills (blossom and petals), Volcano Ridge (lava and embers) and Aurora Tundra (northern lights). Then the cycle starts again.
 
 ## Features
 
@@ -21,7 +21,9 @@ Start 8th of 8, pass the rivals, beat the clock to every checkpoint and keep you
 - **Car damage:** smoke and fire as the car takes hits.
 - **Seven rival racers:** live position, name tags and overtaking bonuses.
 - **Checkpoint timer:** green highway gantry signs, speed-limit signs and km markers along the road.
-- **Police pursuits:** pass a cruiser too fast and it chases you.
+- **Police pursuits:** pass a cruiser too fast and it chases you. Dodge it with a late lane change, outrun it on nitro, or lure it into traffic.
+- **Missions and speed traps:** a new mission every checkpoint (+5 s when done), and speed cameras on the green gantries.
+- **Read the road:** corner warnings, a radar showing what's ahead, and a longer view distance. Notifications stay in a small side feed, out of the way.
 - **Power-ups:** nitro, shield, magnet, double score, repair and extra time. Near-miss combos fill your nitro.
 - **Difficulty modes:** Chill, Normal and Insane. Unlock new start regions by reaching them.
 - **Records and badges:** career stats, your top 5 runs and 12 badges to earn, all saved in your browser.
