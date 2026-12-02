@@ -26,6 +26,9 @@ Start 8th of 8, pass the rivals, beat the clock to every checkpoint and keep you
 - **Seven rival racers:** live position, name tags and overtaking bonuses.
 - **Checkpoint timer:** green highway gantry signs, speed-limit signs and km markers along the road.
 - **Police pursuits:** pass a cruiser too fast and it chases you. Dodge it with a late lane change, outrun it on nitro, or lure it into traffic.
+- **Daily challenge:** a new, very hard challenge each day: the same road and rules for everyone, two random modifiers (Glass cannon, Rush hour, Most wanted and more), a distance goal and a streak counter.
+- **Five difficulties:** Easy, Chill, Normal, Insane and Extreme.
+- **Online multiplayer:** create a room, share the 5-letter code and race friends on the same road (up to 6 players).
 - **Missions and speed traps:** a new mission every checkpoint (+5 s when done), and speed cameras on the green gantries.
 - **Read the road:** corner warnings, a radar showing what's ahead, and a longer view distance. Notifications stay in a small side feed, out of the way.
 - **10 power-ups:** nitro, shield, magnet, double score, repair, extra time, ghost (drive through cars), time freeze, EMP blast (clears traffic and police) and turbo (endless nitro). Near-miss combos fill your nitro.
@@ -48,6 +51,10 @@ Start 8th of 8, pass the rivals, beat the clock to every checkpoint and keep you
 
 On phones, use the on-screen buttons.
 
+## Publishing
+
+See [PUBLISHING.md](PUBLISHING.md) for sharing the link, installing the game as an app, and uploading it to itch.io and other sites.
+
 ## Run it
 
-Open `index.html` in a browser. Fonts load from Google Fonts when you're online. Offline, the game still works with system fonts.
+Open `index.html` in a browser. To change the game, edit `src/game.html` and run `./build.sh`. Fonts load from Google Fonts when you're online. Offline, the game still works with system fonts.

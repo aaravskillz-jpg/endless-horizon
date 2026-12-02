@@ -1,0 +1,17 @@
+{
+  "name": "Endless Horizon",
+  "short_name": "Endless Horizon",
+  "description": "An endless time-attack racing game: 12 cars, 8 regions, rivals, police chases, daily challenges and online multiplayer.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#0c0a1f",
+  "theme_color": "#0c0a1f",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}
