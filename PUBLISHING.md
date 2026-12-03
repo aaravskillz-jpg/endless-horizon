@@ -20,6 +20,9 @@ It then opens full screen with its own icon, and it works offline after the firs
 
 ## 3. itch.io (the easiest game store, free)
 
+**Auto-updating build (recommended):** upload `endless-horizon-itch.zip`, built from the `itch/` folder. It contains a small launcher that loads the game from GitHub Pages, so every update pushed to this repository appears on itch.io automatically. You only upload it once. (It needs an internet connection to play.)
+
+
 1. Make an account at itch.io and click **Upload new project**.
 2. Set **Kind of project** to **HTML**.
 3. Upload `endless-horizon-itch.zip`. It must have `index.html` at the top level, which it does. Tick **This file will be played in the browser**.

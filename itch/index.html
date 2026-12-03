@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Endless Horizon</title>
+<style>
+html,body{margin:0;height:100%;background:#0c0a1f;overflow:hidden;font:16px system-ui,sans-serif;color:#fff}
+iframe{border:0;width:100%;height:100%;display:block}
+#off{position:fixed;inset:0;display:none;place-items:center;text-align:center;padding:24px}
+</style>
+</head>
+<body>
+<!-- Launcher: always loads the latest version of the game from GitHub Pages,
+     so updates pushed to the repository show up here automatically. -->
+<iframe id="g" src="https://aaravskillz-jpg.github.io/endless-horizon/?from=itch" allow="fullscreen; autoplay; gamepad" allowfullscreen title="Endless Horizon"></iframe>
+<div id="off">Endless Horizon needs an internet connection to load.<br>Play it at aaravskillz-jpg.github.io/endless-horizon</div>
+<script>
+var f=document.getElementById('g');
+function focusGame(){try{f.focus();f.contentWindow&&f.contentWindow.focus()}catch(e){}}
+addEventListener('click',focusGame);addEventListener('keydown',focusGame);f.addEventListener('load',focusGame);setTimeout(focusGame,800);
+if(!navigator.onLine)document.getElementById('off').style.display='grid';
+</script>
+</body>
+</html>

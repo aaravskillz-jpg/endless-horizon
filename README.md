@@ -6,7 +6,7 @@ Start 8th of 8, pass the rivals, beat the clock to every checkpoint and keep you
 
 ## Features
 
-- **12 cars, each with a perk.** Some unlock as your best score rises:
+- **18 cars, each with a perk.** Some unlock as your best score rises:
   - Vela GT (balanced)
   - Kei-Pop (tiny micro truck that fits through gaps)
   - Roadster 89 (nitro lasts longer)
@@ -19,6 +19,12 @@ Start 8th of 8, pass the rivals, beat the clock to every checkpoint and keep you
   - Cruiser 69 (vintage classic, coins worth double)
   - Baja Trophy (off-road truck, full speed off the road)
   - Apex LMP (endurance prototype, more grip the faster it goes)
+  - Six Seven (power-ups last 67% longer)
+  - Red Devil FC (football hatch, overtakes score triple)
+  - Aura Farmer (combos last twice as long)
+  - Golden Boot (coins worth triple, built-in mini magnet)
+  - Sigma Grindset (+20% score on everything)
+  - Jupiter 2011 (low gravity: hills never slow you)
 - **Three cameras and adjustable field of view:** chase, far chase and cockpit. Choose Narrow, Normal, Wide or Ultra FOV (or press [ and ]), turn speed FOV on or off, and the camera looks into corners.
 - **Car physics:** momentum and tyre grip, sliding when you corner too fast, less grip in rain, snow and sand, slowing uphill and speeding up downhill, slipstream behind other cars, body roll and brake dive, and brake-and-steer drifting for points.
 - **6-speed gearbox:** automatic or manual, with a working tachometer.
@@ -26,6 +32,9 @@ Start 8th of 8, pass the rivals, beat the clock to every checkpoint and keep you
 - **Seven rival racers:** live position, name tags and overtaking bonuses.
 - **Checkpoint timer:** green highway gantry signs, speed-limit signs and km markers along the road.
 - **Police pursuits:** pass a cruiser too fast and it chases you. Dodge it with a late lane change, outrun it on nitro, or lure it into traffic.
+- **Built-in soundtrack:** drift phonk or synthwave, generated live in the browser (press R to switch).
+- **Leaderboard:** a podium, top 10 runs, personal records, best score per car and daily challenge history (open it directly with `#leaderboard`).
+- **Game feel:** cinematic camera swoop at the start, a perfect-start launch (tap nitro right on GO), backfire pops, nitro punch, near-miss slow-mo and a combo meter.
 - **Daily challenge:** a new, very hard challenge each day: the same road and rules for everyone, two random modifiers (Glass cannon, Rush hour, Most wanted and more), a distance goal and a streak counter.
 - **Five difficulties:** Easy, Chill, Normal, Insane and Extreme.
 - **Online multiplayer:** create a room, share the 5-letter code and race friends on the same road (up to 6 players).
@@ -48,6 +57,7 @@ Start 8th of 8, pass the rivals, beat the clock to every checkpoint and keep you
 | C | Change camera |
 | [ / ] | Narrower / wider field of view |
 | P / M | Pause / sound |
+| R | Change music |
 
 On phones, use the on-screen buttons.
 
