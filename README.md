@@ -33,7 +33,8 @@ Start 8th of 8, pass the rivals, beat the clock to every checkpoint and keep you
 - **Checkpoint timer:** green highway gantry signs, speed-limit signs and km markers along the road.
 - **Police pursuits:** pass a cruiser too fast and it chases you. Dodge it with a late lane change, outrun it on nitro, or lure it into traffic.
 - **Built-in soundtrack:** drift phonk or synthwave, generated live in the browser (press R to switch).
-- **Leaderboard:** a podium, top 10 runs, personal records, best score per car and daily challenge history (open it directly with `#leaderboard`).
+- **Driver names and online leaderboards:** every player gets a unique driver name; a daily challenge board and a top racers board rank everyone once the free database is connected (see [LEADERBOARD_SETUP.md](LEADERBOARD_SETUP.md)).
+- **Personal leaderboard:** a podium, top 10 runs, personal records, best score per car and daily challenge history (open it directly with `#leaderboard`).
 - **Game feel:** cinematic camera swoop at the start, a perfect-start launch (tap nitro right on GO), backfire pops, nitro punch, near-miss slow-mo and a combo meter.
 - **Daily challenge:** a new, very hard challenge each day: the same road and rules for everyone, two random modifiers (Glass cannon, Rush hour, Most wanted and more), a distance goal and a streak counter.
 - **Five difficulties:** Easy, Chill, Normal, Insane and Extreme.

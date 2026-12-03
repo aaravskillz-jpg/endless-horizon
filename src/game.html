@@ -147,7 +147,65 @@ body.touch .br{bottom:calc(100px + env(safe-area-inset-bottom,0px));width:120px}
 .arrow:hover{background:rgba(255,255,255,.2)}
 .cname{font-family:"Racing Sans One",sans-serif;font-size:26px;line-height:1.1}
 .ccls{font-size:13px;opacity:.75}
-#pv{display:block;width:100%;height:150px;margin:8px 0;border-radius:10px}
+#pv{display:block;position:absolute;inset:0;width:100%;height:100%;border-radius:10px}
+.pvw{position:relative;height:150px;margin:8px 0}
+.panel.mp2{width:min(1240px,100%);display:flex;flex-direction:column;gap:12px;padding:clamp(16px,1.8vw,24px)}
+.mhead{display:flex;align-items:center;justify-content:space-between;gap:10px 20px;flex-wrap:wrap}
+.mp2 .brand{font-size:clamp(34px,3.6vw,50px);line-height:1;white-space:nowrap}
+.mright{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.prof{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:999px;padding:4px 5px 4px 14px}
+.plbl{font-size:12px;opacity:.7}
+.prof b{font-family:"Racing Sans One",sans-serif;font-weight:400;font-size:19px;color:#fff;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tabs button{flex:none}
+.pbtn{white-space:nowrap;min-height:32px;padding:0 12px;border-radius:999px;background:rgba(255,255,255,.1);font-size:13px;font-weight:700}
+.pbtn:hover{background:rgba(255,255,255,.2)}
+.pbtn.on{background:var(--sun);color:var(--ink)}
+.nform{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.nform input{font:16px "Chakra Petch",sans-serif;padding:5px 10px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.1);color:#fff;width:190px}
+.nmsg{font-size:12px;color:#fde68a}
+.nmsg:empty{display:none}
+.mp2 .quick{margin-top:0;justify-content:flex-end}
+.mfoot{display:flex;align-items:center;gap:12px 18px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:12px}
+.mfoot .btn{min-width:210px}
+.fmeta{flex:1;min-width:200px}
+.fmeta .best,.fmeta .tip{margin-top:0}
+.mp2 .tabs{margin-top:0}
+.mp2 .daily{display:flex;gap:14px;align-items:center;margin-top:12px}
+.dmain{flex:1;min-width:0}
+.mp2 .daily .dbtn{margin-top:0;flex:none}
+.mp2 .opts{margin-top:12px}
+.mp2 .segc{gap:6px}
+.mp2 .segc>span{width:100%;font-size:12px;opacity:.75;font-weight:600}
+.mp2 .segc button{min-height:32px;padding:0 10px;font-size:13px}
+.mp2 .tabp>p:first-child{margin-top:12px}
+.lbtabs{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
+.lbtabs button{min-height:34px;padding:0 13px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid var(--line);font-weight:700;font-size:13px}
+.lbtabs button.on{background:#fff;color:var(--ink)}
+.lbhead{display:flex;justify-content:space-between;align-items:baseline;gap:4px 10px;margin-top:12px;flex-wrap:wrap}
+.lbhead b{font-family:"Racing Sans One",sans-serif;font-weight:400;font-size:20px}
+.lbhead span{font-size:12px;opacity:.75}
+.lbl{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:4px}
+.lbl li{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto minmax(0,auto);gap:10px;align-items:center;background:rgba(255,255,255,.05);border-radius:9px;padding:6px 10px;font-size:14px}
+.lbl .r{font:15px Bungee,sans-serif}
+.lbl .n{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lbl .v{font-family:"Share Tech Mono",monospace;color:var(--sun);white-space:nowrap}
+.lbl .x{font-size:12px;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lbl li.me{background:rgba(255,207,58,.16);outline:1px solid rgba(255,207,58,.5)}
+.lbl li:nth-child(1) .r{color:#ffcf3a}.lbl li:nth-child(2) .r{color:#d6dbe4}.lbl li:nth-child(3) .r{color:#e3a06a}
+.lbl li.empty{display:block;opacity:.8}
+@media(min-width:980px) and (min-height:540px){
+  #menu{align-items:center;padding-block:max(14px,env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-bottom,0px))}
+  .panel.mp2{height:min(calc(100svh - 28px),880px);margin-block:0}
+  .mbody{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(300px,.85fr);gap:18px}
+  .mleft{display:flex;flex-direction:column;min-height:0}
+  .tabwrap{flex:1;min-height:0;overflow:auto;padding-right:8px;padding-bottom:18px;-webkit-mask-image:linear-gradient(#000 calc(100% - 26px),transparent);mask-image:linear-gradient(#000 calc(100% - 26px),transparent);scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.25) transparent}
+  .mp2 .garage{display:flex;flex-direction:column;min-height:0;overflow:auto}
+  .mp2 .pvw{flex:1;height:auto;min-height:110px;max-height:240px}
+  .mp2 .opts{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 18px}
+  .mp2 .segc.wide2{grid-column:1/-1}
+}
+@media(max-width:979px){.mbody{display:grid;gap:16px}.mright{align-items:flex-start}.mp2 .quick{justify-content:flex-start}}
+@media(max-width:600px){.mp2 .daily{flex-direction:column;align-items:stretch}.mfoot .btn{flex:1}.prof .plbl{display:none}.prof b{font-size:17px;max-width:52vw}.mp2 .brand{font-size:34px}}
 .perk{background:rgba(255,207,58,.12);border:1px solid rgba(255,207,58,.35);border-radius:10px;padding:6px 10px;font-size:13px;margin-bottom:10px}
 .perk b{color:var(--sun)}
 .btn:disabled{background:#4a4658;color:#bbb;box-shadow:none;cursor:not-allowed}
@@ -276,94 +334,118 @@ kbd{display:inline-block;min-width:24px;padding:0 6px;border-radius:6px;backgrou
 </div>
 
 <div id="menu" class="ov">
-  <div class="panel wide">
-    <div>
-      <div class="brand">Endless<br>Horizon</div>
-      <div class="quick" id="quick"></div>
-      <div class="tabs" role="tablist"><button role="tab" aria-selected="true" data-t="tRace">Race</button><button role="tab" aria-selected="false" data-t="tRec">Leaderboard</button><button role="tab" aria-selected="false" data-t="tBadge">Badges</button><button role="tab" aria-selected="false" data-t="tMP">Multiplayer</button><button role="tab" aria-selected="false" data-t="tHelp">How to play</button></div>
-      <div class="tabp" id="tRace">
-        <div class="daily"><div class="dtop"><b>Daily challenge</b><span id="dDate"></span></div>
-          <div class="dgoal" id="dGoal"></div><ul class="dmods" id="dMods"></ul><div class="dstat" id="dStat"></div>
-          <button class="btn dbtn" id="bDaily">Play daily</button></div>
-        <p>An open-road time attack with no finish line. Start last of eight, pass the rivals, beat the clock to each checkpoint and keep your car in one piece.</p>
-        <div class="opts">
-          <div class="segc" data-o="diff"><span>Difficulty</span><button data-v="easy">Easy</button><button data-v="chill">Chill</button><button data-v="normal">Normal</button><button data-v="insane">Insane</button><button data-v="extreme">Extreme</button></div>
-          <div class="segc" data-o="region"><span>Start in</span><div class="regs" id="regBtns"></div></div>
-          <div class="segc" data-o="view"><span>Camera</span><button data-v="0">Chase</button><button data-v="1">Far</button><button data-v="2">Cockpit</button></div>
-          <div class="segc" data-o="fov"><span>Field of view</span><button data-v="-12">Narrow</button><button data-v="0">Normal</button><button data-v="12">Wide</button><button data-v="24">Ultra</button></div>
-          <div class="segc" data-o="sfov"><span>Speed FOV</span><button data-v="on">On</button><button data-v="off">Off</button></div>
-          <div class="segc" data-o="notif"><span>Pop-ups</span><button data-v="all">All</button><button data-v="min">Important</button><button data-v="off">Off</button></div>
-          <div class="segc" data-o="music"><span>Music</span><button data-v="phonk">Drift phonk</button><button data-v="synth">Synthwave</button><button data-v="off">Off</button></div>
-          <div class="segc" data-o="fx"><span>Effects</span><button data-v="on">Full</button><button data-v="off">Clean</button></div>
-          <div class="segc" data-o="trans"><span>Gearbox</span><button data-v="auto">Automatic</button><button data-v="manual">Manual</button></div>
-          <div class="segc" data-o="units"><span>Speed</span><button data-v="kmh">km/h</button><button data-v="mph">mph</button></div>
+  <div class="panel wide mp2">
+    <header class="mhead">
+      <div class="brand">Endless Horizon</div>
+      <div class="mright">
+        <div class="prof" id="prof"><span class="plbl">Driver</span><b id="pName">Player</b><button class="pbtn" id="bEditName" type="button">Change name</button></div>
+        <form class="nform" id="nameForm" hidden><label for="nameIn" class="plbl">New name</label><input id="nameIn" maxlength="16" autocomplete="off" spellcheck="false"><button class="pbtn on" type="submit">Save</button><button class="pbtn" type="button" id="nameCancel">Cancel</button></form>
+        <div class="nmsg" id="nameMsg" role="status"></div>
+        <div class="quick" id="quick"></div>
+      </div>
+    </header>
+    <div class="mbody">
+      <section class="mleft">
+        <div class="tabs" role="tablist"><button role="tab" aria-selected="true" data-t="tRace">Race</button><button role="tab" aria-selected="false" data-t="tRec">Leaderboard</button><button role="tab" aria-selected="false" data-t="tBadge">Badges</button><button role="tab" aria-selected="false" data-t="tMP">Multiplayer</button><button role="tab" aria-selected="false" data-t="tHelp">How to play</button></div>
+        <div class="tabwrap">
+          <div class="tabp" id="tRace">
+            <div class="daily">
+              <div class="dmain"><div class="dtop"><b>Daily challenge</b><span id="dDate"></span></div><div class="dgoal" id="dGoal"></div><ul class="dmods" id="dMods"></ul><div class="dstat" id="dStat"></div></div>
+              <button class="btn dbtn" id="bDaily">Play daily</button>
+            </div>
+            <div class="opts">
+              <div class="segc wide2" data-o="diff"><span>Difficulty</span><button data-v="easy">Easy</button><button data-v="chill">Chill</button><button data-v="normal">Normal</button><button data-v="insane">Insane</button><button data-v="extreme">Extreme</button></div>
+              <div class="segc wide2" data-o="region"><span>Start in</span><div class="regs" id="regBtns"></div></div>
+              <div class="segc" data-o="view"><span>Camera</span><button data-v="0">Chase</button><button data-v="1">Far</button><button data-v="2">Cockpit</button></div>
+              <div class="segc" data-o="music"><span>Music</span><button data-v="phonk">Phonk</button><button data-v="synth">Synthwave</button><button data-v="off">Off</button></div>
+              <div class="segc" data-o="fov"><span>Field of view</span><button data-v="-12">Narrow</button><button data-v="0">Normal</button><button data-v="12">Wide</button><button data-v="24">Ultra</button></div>
+              <div class="segc" data-o="trans"><span>Gearbox</span><button data-v="auto">Auto</button><button data-v="manual">Manual</button></div>
+              <div class="segc" data-o="sfov"><span>Speed FOV</span><button data-v="on">On</button><button data-v="off">Off</button></div>
+              <div class="segc" data-o="notif"><span>Pop-ups</span><button data-v="all">All</button><button data-v="min">Important</button><button data-v="off">Off</button></div>
+              <div class="segc" data-o="fx"><span>Effects</span><button data-v="on">Full</button><button data-v="off">Clean</button></div>
+              <div class="segc" data-o="units"><span>Speed</span><button data-v="kmh">km/h</button><button data-v="mph">mph</button></div>
+            </div>
+            <p class="dnote">Easy: a full minute, light traffic, extra grip, no police, ×0.5 score. Extreme: 20 s start, packed traffic, hits hurt nearly double, police chase almost everything, ×2.2 score.</p>
+          </div>
+          <div class="tabp" id="tRec" hidden>
+            <div class="lbtabs" role="tablist"><button data-lb="daily" class="on" type="button">Today's daily</button><button data-lb="top" type="button">Top racers</button><button data-lb="me" type="button">My records</button></div>
+            <div id="lbDaily" class="lbsec">
+              <div class="lbhead"><b id="lbDailyTitle">Daily challenge</b><span id="lbDailyMeta"></span></div>
+              <ol class="lbl" id="lbDailyList"></ol>
+              <p class="lbnote" id="lbDailyNote"></p>
+            </div>
+            <div id="lbTop" class="lbsec" hidden>
+              <div class="lbhead"><b>Top racers · endless mode</b><span>best score per driver</span></div>
+              <ol class="lbl" id="lbTopList"></ol>
+              <p class="lbnote" id="lbTopNote"></p>
+            </div>
+            <div id="lbMe" class="lbsec" hidden>
+              <div class="podium" id="podium"></div>
+              <h3>Top 10 runs</h3>
+              <div class="scroll"><table class="runs"><thead><tr><th>#</th><th>Score</th><th>Car</th><th>Distance</th><th>Top speed</th><th>Mode</th><th>Date</th></tr></thead><tbody id="runs"></tbody></table></div>
+              <h3>Personal records</h3>
+              <div class="rgrid" id="prGrid"></div>
+              <h3>Best score per car</h3>
+              <div class="cbest" id="carBest"></div>
+              <h3>Daily challenge history</h3>
+              <div class="cbest" id="dHist"></div>
+              <h3>Career</h3>
+              <div class="rgrid" id="recGrid"></div>
+              <p class="lbnote">These records are saved on this device and browser.</p>
+            </div>
+          </div>
+          <div class="tabp" id="tBadge" hidden>
+            <p id="bCount"></p>
+            <div class="badges" id="badges"></div>
+          </div>
+          <div class="tabp" id="tMP" hidden>
+            <p>Race your friends online. One player creates a room and shares the 5-letter code, the others join with it, and the host starts the race. Everyone drives the same road and sees each other on track; the best score wins. You race under your driver name.</p>
+            <div class="acts" style="margin-top:10px"><button class="btn ghost" id="bHost">Create room</button></div>
+            <div class="mprow"><label for="mpCode">Room code</label><input id="mpCode" maxlength="5" autocomplete="off" placeholder="ABCDE" style="text-transform:uppercase"><button class="btn ghost" id="bJoin">Join</button></div>
+            <div id="mpStatus" class="mpst" role="status"></div>
+            <ul id="mpList" class="mplist"></ul>
+            <div class="acts"><button class="btn" id="bMPStart" hidden>Start online race</button><button class="btn ghost" id="bLeave" hidden>Leave room</button></div>
+            <p class="dnote">Uses a free public matchmaking server (PeerJS) and direct browser-to-browser connections. It works on the website version of the game; some school or work networks block these connections.</p>
+          </div>
+          <div class="tabp" id="tHelp" hidden>
+            <dl class="keys">
+              <dt><kbd>←</kbd><kbd>→</kbd> / <kbd>A</kbd><kbd>D</kbd></dt><dd>Steer (the car accelerates on its own)</dd>
+              <dt><kbd>↓</kbd> / <kbd>S</kbd></dt><dd>Brake</dd>
+              <dt><kbd>Space</kbd></dt><dd>Nitro (needs 30% charge). Tap it right on GO for a perfect start</dd>
+              <dt><kbd>↓</kbd> + <kbd>←</kbd>/<kbd>→</kbd></dt><dd>Brake while steering at speed to drift for points</dd>
+              <dt><kbd>E</kbd> <kbd>Q</kbd></dt><dd>Shift up and down (manual gearbox)</dd>
+              <dt><kbd>C</kbd></dt><dd>Switch camera: chase, far chase, cockpit</dd>
+              <dt><kbd>[</kbd> <kbd>]</kbd></dt><dd>Narrower or wider field of view</dd>
+              <dt><kbd>P</kbd> <kbd>M</kbd> <kbd>R</kbd></dt><dd>Pause, sound, change music</dd>
+            </dl>
+            <div class="pus">
+              <div class="pu"><b style="background:#22d3ee;color:#0c0a1f">N</b>Nitro refill</div>
+              <div class="pu"><b style="background:#3b82f6">S</b>Shield: smash through cars</div>
+              <div class="pu"><b style="background:#ef4444">M</b>Magnet: pulls in coins</div>
+              <div class="pu"><b style="background:#22c55e">×2</b>Double score</div>
+              <div class="pu"><b style="background:#f59e0b">+</b>Repair kit: +35% condition</div>
+              <div class="pu"><b style="background:#a855f7">T</b>Extra time: +6 s</div>
+              <div class="pu"><b style="background:#94a3b8">G</b>Ghost: drive through cars for 7 s</div>
+              <div class="pu"><b style="background:#7dd3fc;color:#0c0a1f">F</b>Time freeze: clock stops for 8 s</div>
+              <div class="pu"><b style="background:#facc15;color:#0c0a1f">E</b>EMP: clears traffic and police ahead</div>
+              <div class="pu"><b style="background:#f97316">X</b>Turbo: endless nitro for 6 s</div>
+            </div>
+            <p style="font-size:13px">Read the road: the corner warning under the timer calls the next bend (green easy, yellow medium, red sharp) and the radar on the right shows traffic, rivals, police and power-ups ahead. Each checkpoint brings a new mission worth +5 s, and green gantries are speed traps. Police lock onto your lane about once a second, so switch lanes late to dodge them, outrun them with nitro, or lure them into traffic. The car has momentum: it slides if you turn too hard, grips less in rain, snow and sand, slows uphill and speeds up downhill. Tuck in behind a car to slipstream (less drag, nitro charges). Pass slow traffic close for near-miss combos.</p>
+          </div>
         </div>
-        <p class="dnote">Easy: a full minute on the clock, light traffic, extra grip, no police, ×0.5 score. Extreme: 20 s start, packed traffic, hits hurt nearly double, police chase almost everything, ×2.2 score.</p>
-      </div>
-      <div class="tabp" id="tRec" hidden>
-        <div class="podium" id="podium"></div>
-        <h3>Top 10 runs</h3>
-        <div class="scroll"><table class="runs"><thead><tr><th>#</th><th>Score</th><th>Car</th><th>Distance</th><th>Top speed</th><th>Mode</th><th>Date</th></tr></thead><tbody id="runs"></tbody></table></div>
-        <h3>Personal records</h3>
-        <div class="rgrid" id="prGrid"></div>
-        <h3>Best score per car</h3>
-        <div class="cbest" id="carBest"></div>
-        <h3>Daily challenge history</h3>
-        <div class="cbest" id="dHist"></div>
-        <h3>Career</h3>
-        <div class="rgrid" id="recGrid"></div>
-        <p class="lbnote">Scores are saved on this device and browser.</p>
-      </div>
-      <div class="tabp" id="tBadge" hidden>
-        <p id="bCount" style="margin-top:12px"></p>
-        <div class="badges" id="badges"></div>
-      </div>
-      <div class="tabp" id="tMP" hidden>
-        <p>Race your friends online. One player creates a room and shares the 5-letter code, the others join with it, and the host starts the race. Everyone drives the same road and sees each other on track; the best score wins.</p>
-        <div class="mprow"><label for="mpName">Your name</label><input id="mpName" maxlength="12" autocomplete="off" placeholder="Player"></div>
-        <div class="acts" style="margin-top:12px"><button class="btn ghost" id="bHost">Create room</button></div>
-        <div class="mprow"><label for="mpCode">Room code</label><input id="mpCode" maxlength="5" autocomplete="off" placeholder="ABCDE" style="text-transform:uppercase"><button class="btn ghost" id="bJoin">Join</button></div>
-        <div id="mpStatus" class="mpst" role="status"></div>
-        <ul id="mpList" class="mplist"></ul>
-        <div class="acts"><button class="btn" id="bMPStart" hidden>Start online race</button><button class="btn ghost" id="bLeave" hidden>Leave room</button></div>
-        <p class="dnote">Uses a free public matchmaking server (PeerJS) and direct browser-to-browser connections. It works on the website version of the game; some school or work networks block these connections.</p>
-      </div>
-      <div class="tabp" id="tHelp" hidden>
-        <dl class="keys">
-          <dt><kbd>←</kbd><kbd>→</kbd> / <kbd>A</kbd><kbd>D</kbd></dt><dd>Steer (the car accelerates on its own)</dd>
-          <dt><kbd>↓</kbd> / <kbd>S</kbd></dt><dd>Brake</dd>
-          <dt><kbd>Space</kbd></dt><dd>Nitro (needs 30% charge to fire)</dd>
-          <dt><kbd>↓</kbd> + <kbd>←</kbd>/<kbd>→</kbd></dt><dd>Brake while steering at speed to drift for points</dd>
-          <dt><kbd>E</kbd> <kbd>Q</kbd></dt><dd>Shift up and down (manual gearbox)</dd>
-          <dt><kbd>C</kbd></dt><dd>Switch camera: chase, far chase, cockpit</dd>
-          <dt><kbd>[</kbd> <kbd>]</kbd></dt><dd>Narrower or wider field of view</dd>
-          <dt><kbd>P</kbd> <kbd>M</kbd> <kbd>R</kbd></dt><dd>Pause, sound, change music</dd>
-        </dl>
-        <div class="pus">
-          <div class="pu"><b style="background:#22d3ee;color:#0c0a1f">N</b>Nitro refill</div>
-          <div class="pu"><b style="background:#3b82f6">S</b>Shield: smash through cars</div>
-          <div class="pu"><b style="background:#ef4444">M</b>Magnet: pulls in coins</div>
-          <div class="pu"><b style="background:#22c55e">×2</b>Double score</div>
-          <div class="pu"><b style="background:#f59e0b">+</b>Repair kit: +35% condition</div>
-          <div class="pu"><b style="background:#a855f7">T</b>Extra time: +6 s</div>
-          <div class="pu"><b style="background:#94a3b8">G</b>Ghost: drive through cars for 7 s</div>
-          <div class="pu"><b style="background:#7dd3fc;color:#0c0a1f">F</b>Time freeze: clock stops for 8 s</div>
-          <div class="pu"><b style="background:#facc15;color:#0c0a1f">E</b>EMP: clears traffic and police ahead</div>
-          <div class="pu"><b style="background:#f97316">X</b>Turbo: endless nitro for 6 s</div>
-        </div>
-        <p style="font-size:13px">Read the road: the corner warning under the timer calls the next bend (green easy, yellow medium, red sharp) and the radar on the right shows traffic, rivals, police and power-ups ahead. Each checkpoint brings a new mission worth +5 s, and green gantries are speed traps. Police lock onto your lane about once a second, so switch lanes late to dodge them, outrun them with nitro, or lure them into traffic. The car has momentum: it slides if you turn too hard, grips less in rain, snow and sand, slows uphill and speeds up downhill. Tuck in behind a car to slipstream (less drag, nitro charges). Pass slow traffic close for near-miss combos. Blow past a police cruiser above 220 km/h and it will chase you; get caught and you lose 8 seconds.</p>
-      </div>
-      <div class="acts"><button class="btn" id="bStart">Start race</button></div>
-      <div class="best">Best score <b id="bestM">0</b></div>
-      <div class="tip"><b>Tip.</b> <span id="tip"></span></div>
+      </section>
+      <aside class="garage">
+        <div class="gtop"><button class="arrow" id="prev" aria-label="Previous car">‹</button><div><div class="cname" id="cName">Vela GT</div><div class="ccls" id="cCls">Grand tourer</div><div class="ccls" id="cIdx">1 / 18</div></div><button class="arrow" id="next" aria-label="Next car">›</button></div>
+        <div class="pvw"><canvas id="pv"></canvas></div>
+        <div class="perk" id="cPerk"></div>
+        <div class="cst" id="cst"></div>
+        <div class="paint" id="paint"></div>
+      </aside>
     </div>
-    <div class="garage">
-      <div class="gtop"><button class="arrow" id="prev" aria-label="Previous car">‹</button><div><div class="cname" id="cName">Vela GT</div><div class="ccls" id="cCls">Grand tourer</div><div class="ccls" id="cIdx">1 / 8</div></div><button class="arrow" id="next" aria-label="Next car">›</button></div>
-      <canvas id="pv"></canvas>
-      <div class="perk" id="cPerk"></div>
-      <div class="cst" id="cst"></div>
-      <div class="paint" id="paint"></div>
-    </div>
+    <footer class="mfoot">
+      <button class="btn" id="bStart">Start race</button>
+      <div class="fmeta"><div class="best">Best score <b id="bestM">0</b></div><div class="tip"><b>Tip.</b> <span id="tip"></span></div></div>
+    </footer>
   </div>
 </div>
 
@@ -515,6 +597,25 @@ function msDone(){const m=S.ms;m.done=true;S.time+=5;const p=1500*mult();S.score
 const TIPS=['Missions appear after each checkpoint. Finish them for bonus time.','Speed traps live on the green gantries: the faster you pass, the more you score.','Police lock onto your lane about once a second. Switch lanes at the last moment to dodge them.','Lure a police car into traffic to end the chase with a big bonus.','The radar on the right shows cars, rivals, power-ups and police ahead.','Skim past slow cars for near-miss combos: they fill nitro fast.','Brake while steering at speed to start a drift. Hold it longer for more points.','Sit right behind another car to catch its slipstream and charge nitro.','Snow and rain cut your grip. Ease off in Frost Pass corners.','Save nitro for long straights; it is wasted in tight curves.','A police chase ends after 16 seconds, or once you are 90 m clear.','Tunnels have walls on both sides. Scraping costs speed and condition.','Kei-Pop is tiny: it slips through gaps other cars cannot.','Manual gearbox: shift up when the light under the gauge flashes.','Repair kits (orange +) give back 35% condition.','Drift Ronin scores double for every near miss.','Each checkpoint gives less time than the last. Keep your speed up.','Press C mid-race to swap between chase, far and cockpit cameras.'];
 try{Object.assign(cfg,JSON.parse(localStorage.getItem('eh2_cfg')||'{}'))}catch(e){}
 const saveCfg=()=>{try{localStorage.setItem('eh2_cfg',JSON.stringify(cfg))}catch(e){}};
+const uuid=()=>(window.crypto&&crypto.randomUUID)?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==='x'?r:(r&3|8)).toString(16)});
+const NAME_RE=/^[A-Za-z0-9_ ]{3,16}$/;
+function genName(){const A=['Turbo','Neon','Nitro','Drift','Sigma','Aura','Midnight','Cosmic','Golden','Shadow','Rapid','Hyper','Pixel','Retro','Solar','Phonk'],N=['Octopus','Falcon','Comet','Tiger','Viper','Panda','Rocket','Phantom','Wolf','Shark','Fox','Jaguar','Raven','Cobra','Dragon','Moose'];
+  return A[Math.random()*A.length|0]+N[Math.random()*N.length|0]+(100+Math.random()*900|0)}
+if(!cfg.pid)cfg.pid=uuid();if(!cfg.pname||!NAME_RE.test(cfg.pname))cfg.pname=cfg.mpName&&NAME_RE.test(cfg.mpName)?cfg.mpName:genName();saveCfg();
+
+/* ---------- online leaderboard (Supabase). Fill in url and key to switch it on. ---------- */
+const LB={url:'',key:''};
+const lbOn=()=>!!(LB.url&&LB.key)&&/^https?:$/.test(location.protocol);
+const lbH=x=>Object.assign({apikey:LB.key,Authorization:'Bearer '+LB.key},x||{});
+async function lbRegister(id,name){try{const r=await fetch(LB.url+'/rest/v1/players',{method:'POST',headers:lbH({'Content-Type':'application/json',Prefer:'return=minimal'}),body:JSON.stringify({id,name})});
+  if(r.ok)return'ok';if(r.status===409)return'taken';return'err'}catch(e){return'err'}}
+async function lbEnsure(){if(cfg.preg===cfg.pname)return true;
+  for(let i=0;i<4;i++){const id=uuid(),n=i?cfg.pname.slice(0,16)+(100+Math.random()*900|0):cfg.pname,r=await lbRegister(id,n);
+    if(r==='ok'){const ch=n!==cfg.pname;cfg.pid=id;cfg.pname=n;cfg.preg=n;saveCfg();nameUI();if(ch)notify('That name was taken, so you are now '+n,'#fde68a',true);return true}
+    if(r==='err')return false}return false}
+async function lbSubmit(run){if(!lbOn())return;try{if(!await lbEnsure())return;
+  await fetch(LB.url+'/rest/v1/scores',{method:'POST',headers:lbH({'Content-Type':'application/json',Prefer:'return=minimal'}),body:JSON.stringify(Object.assign({player_id:cfg.pid},run))})}catch(e){}}
+async function lbFetch(path){const r=await fetch(LB.url+'/rest/v1/'+path,{headers:lbH()});if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
 const spd=v=>cfg.units==='mph'?v*.018*.6214:v*.018;
 const dst=m=>cfg.units==='mph'?(m/1609).toFixed(2)+' mi':(m/1000).toFixed(2)+' km';
 
@@ -712,6 +813,7 @@ function gameOver(title,why){
   {const rec=ST.rec||(ST.rec={km:0,speed:0,near:0,combo:0,overt:0,drift:0});rec.km=Math.max(rec.km,+km.toFixed(2));rec.speed=Math.max(rec.speed,Math.round(S.top*.018));rec.near=Math.max(rec.near,S.near);rec.combo=Math.max(rec.combo,S.maxCombo);rec.overt=Math.max(rec.overt,S.overt);rec.drift=Math.max(rec.drift,+S.maxDrift.toFixed(1));
    const cb=ST.carBest||(ST.carBest={}),cn=CAR().name;if(!cb[cn]||cb[cn]<S.score)cb[cn]=Math.floor(S.score);
    if(S.daily){const dh=ST.dhist||(ST.dhist=[]);let e=dh.find(x=>x.key===GO.key);if(!e){e={key:GO.key,km:0,cleared:false,mods:(GO.mods||[]).join(',')};dh.unshift(e)}e.km=Math.max(e.km,+km.toFixed(2));e.cleared=e.cleared||S.dClear;ST.dhist=dh.slice(0,14)}}
+  lbSubmit({mode:S.daily?'daily':'endless',day:S.daily?GO.key:null,score:Math.floor(S.score),km:+km.toFixed(2),car:CAR().name,diff:GO.daily?'daily':GO.mp?'online':cfg.diff,cleared:!!S.dClear});
   ST.runs[ST.runs.length-1].ts=Math.round(S.top*.018);const myRun=ST.runs[ST.runs.length-1];
   ST.runs.sort((a,b)=>b.s-a.s);ST.runs=ST.runs.slice(0,10);S.rank=ST.runs.indexOf(myRun)+1;saveST();
   toast(title,'#ff5a6a');
@@ -1341,16 +1443,53 @@ function garageUI(){
 }
 $('prev').onclick=()=>{cfg.car=(cfg.car+CARS.length-1)%CARS.length;if(CAR().sig)cfg.paint=CAR().sig;saveCfg();garageUI()};
 $('next').onclick=()=>{cfg.car=(cfg.car+1)%CARS.length;if(CAR().sig)cfg.paint=CAR().sig;saveCfg();garageUI()};
+function nameUI(){$('pName').textContent=cfg.pname}
+function nameClose(){$('nameForm').hidden=true;$('prof').hidden=false}
+$('bEditName').onclick=()=>{$('nameForm').hidden=false;$('prof').hidden=true;$('nameIn').value=cfg.pname;$('nameMsg').textContent='';$('nameIn').focus();$('nameIn').select()};
+$('nameCancel').onclick=()=>{nameClose();$('nameMsg').textContent=''};
+$('nameForm').onsubmit=async e=>{e.preventDefault();const n=$('nameIn').value.trim().replace(/\s+/g,' ');const msg=$('nameMsg');
+  if(!NAME_RE.test(n)){msg.textContent='Use 3 to 16 letters, numbers, spaces or _';return}
+  if(n===cfg.pname){nameClose();return}
+  if(lbOn()){msg.textContent='Checking the name…';const id=uuid(),r=await lbRegister(id,n);
+    if(r==='taken'){msg.textContent='"'+n+'" is already taken. Try another name.';return}
+    if(r==='ok'){cfg.pid=id;cfg.preg=n;msg.textContent='Name saved. It is yours on the leaderboard.'}else{cfg.preg='';msg.textContent='Saved on this device. The leaderboard could not be reached.'}}
+  else{cfg.pid=uuid();cfg.preg='';msg.textContent='Name saved.'}
+  cfg.pname=n;saveCfg();nameUI();nameClose();if(MP.code)mpLobby&&MP.host&&mpLobby()};
 $('paint').onclick=e=>{const p=e.target.dataset&&e.target.dataset.p;if(p){cfg.paint=p;saveCfg();garageUI()}};
 document.querySelectorAll('.segc').forEach(el=>el.onclick=e=>{const v=e.target.dataset&&e.target.dataset.v;if(v&&!e.target.disabled){cfg[el.dataset.o]=v;saveCfg();garageUI();if(el.dataset.o==='region'||el.dataset.o==='diff'){newGame('demo')}}});
-document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));document.querySelectorAll('.tabp').forEach(p=>p.hidden=p.id!==b.dataset.t)});
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>openTab(b.dataset.t));
+let lbView='daily';
+document.querySelectorAll('.lbtabs button').forEach(b=>b.onclick=()=>{lbView=b.dataset.lb;lbShow()});
+function lbRow(name,i,val,extra,me){const li=document.createElement('li');if(me)li.className='me';const a=document.createElement('span'),n=document.createElement('span'),v=document.createElement('span'),x=document.createElement('span');
+  a.className='r';a.textContent=i+1;n.className='n';n.textContent=name+(me?' (you)':'');v.className='v';v.textContent=val;x.className='x';x.textContent=extra;li.append(a,n,v,x);return li}
+function lbEmpty(ol,t){const li=document.createElement('li');li.className='empty';li.textContent=t;ol.append(li)}
+function lbLocalDaily(ol,d){ol.textContent='';const e=(ST.dhist||[]).find(x=>x.key===d.key);if(e)ol.append(lbRow(cfg.pname,0,e.km.toFixed(2)+' km',e.cleared?'cleared':'not cleared yet',true));else lbEmpty(ol,'You have not played today\'s challenge yet.')}
+async function lbShow(){
+  document.querySelectorAll('.lbtabs button').forEach(b=>b.classList.toggle('on',b.dataset.lb===lbView));
+  $('lbDaily').hidden=lbView!=='daily';$('lbTop').hidden=lbView!=='top';$('lbMe').hidden=lbView!=='me';
+  const d=dayInfo();
+  if(lbView==='daily'){$('lbDailyTitle').textContent='Daily challenge · '+d.key;$('lbDailyMeta').textContent='Goal '+d.km+' km · '+d.mods.map(m=>m[1]).join(' + ');const ol=$('lbDailyList'),note=$('lbDailyNote');
+    if(lbOn()){ol.textContent='';note.textContent='Loading…';try{const rows=await lbFetch('daily_best?day=eq.'+encodeURIComponent(d.key)+'&order=km.desc,score.desc&limit=50&select=name,km,score,car,cleared');ol.textContent='';
+        rows.forEach((r,i)=>ol.append(lbRow(r.name,i,(+r.km).toFixed(2)+' km',(r.cleared?'cleared · ':'')+fmt(r.score)+' · '+r.car,r.name===cfg.pname)));
+        if(!rows.length)lbEmpty(ol,'Nobody has raced today\'s challenge yet. Be the first.');const my=rows.findIndex(r=>r.name===cfg.pname);
+        note.textContent=my>=0?'You are #'+(my+1)+' of '+rows.length+' today. Ranked by distance, then score.':'Ranked by distance, then score. Play the daily to get on the board.'}
+      catch(e){note.textContent='Could not load the online leaderboard right now. Showing this device.';lbLocalDaily(ol,d)}}
+    else{lbLocalDaily(ol,d);note.textContent='Showing this device only. Everyone\'s scores appear here once the online leaderboard is connected.'}}
+  if(lbView==='top'){const ol=$('lbTopList'),note=$('lbTopNote');ol.textContent='';
+    if(lbOn()){note.textContent='Loading…';try{const rows=await lbFetch('endless_best?order=score.desc&limit=50&select=name,score,km,car');ol.textContent='';
+        rows.forEach((r,i)=>ol.append(lbRow(r.name,i,fmt(r.score),r.car+' · '+(+r.km).toFixed(2)+' km',r.name===cfg.pname)));if(!rows.length)lbEmpty(ol,'No scores yet. Race to claim the top spot.');note.textContent=''}
+      catch(e){note.textContent='Could not load the online leaderboard right now.'}}
+    else{ST.runs.slice(0,10).forEach((r,i)=>ol.append(lbRow(cfg.pname,i,fmt(r.s),r.car+' · '+r.km+' km',true)));if(!ST.runs.length)lbEmpty(ol,'No runs yet.');note.textContent='Showing this device only.'}}
+}
 function panelUI(){
   {const d=dayInfo(),st=ST.dly&&ST.dly.key===d.key?ST.dly:null;$('dDate').textContent=d.key;
     $('dGoal').textContent='Reach '+d.km+' km, starting in '+BIOMES[d.region].name+'. Harder than Insane.';
     const ul=$('dMods');ul.textContent='';for(const[,n,t]of d.mods){const li=document.createElement('li'),b=document.createElement('b');b.textContent=n+': ';li.append(b,t);ul.append(li)}
     const streak=ST.dly?(ST.dly.lastN>=d.n-1?ST.dly.streak:0):0;
     $('dStat').textContent=(st?'Best today '+st.best.toFixed(2)+' km'+(st.cleared?' · cleared':''):'Not attempted today')+' · streak '+streak+(streak===1?' day':' days')}
-  $('mpName').value=cfg.mpName||'';mpRender();
+  nameUI();mpRender();
+  if(lbOn()){const d=dayInfo();lbFetch('daily_best?day=eq.'+encodeURIComponent(d.key)+'&order=km.desc,score.desc&limit=200&select=name').then(rows=>{const i=rows.findIndex(r=>r.name===cfg.pname);
+    $('dStat').textContent+=' · '+(i>=0?'online rank #'+(i+1)+' of '+rows.length:rows.length+' drivers today')}).catch(()=>{})}
   const R=$('regBtns');R.innerHTML=BIOMES.map((b,i)=>{const ok=ST.regions.includes(i);return `<button data-v="${i}"${ok?'':' disabled title="Reach it in a race to unlock"'}>${b.name}${ok?'':' (locked)'}</button>`}).join('');
   if(!ST.regions.includes(+cfg.region))cfg.region='0';
   const nb=BADGES.filter(b=>ST.badges[b[0]]).length;
@@ -1384,17 +1523,17 @@ const hexOk=c=>/^#[0-9a-f]{6}$/i.test(c)?c:'#ffffff';
 function mpStatus(t){$('mpStatus').textContent=t}
 function mpLoad(cb){if(window.Peer)return cb();const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js';sc.onload=cb;sc.onerror=()=>{mpStatus('Could not load the multiplayer library. Check your internet connection.');mpLeave(true)};document.head.appendChild(sc)}
 function mpCodeGen(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let c='';for(let i=0;i<5;i++)c+=A[Math.random()*A.length|0];return c}
-function mpMe(){MP.name=($('mpName').value.trim()||'Player').slice(0,12);cfg.mpName=MP.name;saveCfg();return{id:MP.id,name:MP.name,kind:CAR().kind,paint:cfg.paint}}
+function mpMe(){MP.name=cfg.pname;return{id:MP.id,name:MP.name,kind:CAR().kind,paint:cfg.paint}}
 function mpSend(msg,except){msg.from=msg.from||MP.id;if(MP.bc){MP.bc.postMessage(msg);return}for(const c of MP.conns)if(c.open&&c!==except)try{c.send(msg)}catch(e){}}
 function mpHandle(msg,conn){
   if(!msg||typeof msg!=='object'||msg.from===MP.id)return;
   if(MP.host&&!MP.bc&&(msg.t==='st'||msg.t==='end'))for(const c of MP.conns)if(c!==conn&&c.open)try{c.send(msg)}catch(e){}
   const id=String(msg.from).slice(0,64);
-  if(msg.t==='hello'&&MP.host){MP.players[id]={id,name:String(msg.name||'Player').slice(0,12),kind:VK[msg.kind]?msg.kind:'coupe',paint:hexOk(msg.paint)};if(conn)conn.pid=id;mpLobby()}
-  else if(msg.t==='lobby'&&!MP.host&&Array.isArray(msg.players)){MP.players={};for(const p of msg.players.slice(0,8))MP.players[String(p.id)]={id:String(p.id),name:String(p.name||'Player').slice(0,12),paint:hexOk(p.paint),host:!!p.host};mpRender()}
+  if(msg.t==='hello'&&MP.host){MP.players[id]={id,name:String(msg.name||'Player').slice(0,16),kind:VK[msg.kind]?msg.kind:'coupe',paint:hexOk(msg.paint)};if(conn)conn.pid=id;mpLobby()}
+  else if(msg.t==='lobby'&&!MP.host&&Array.isArray(msg.players)){MP.players={};for(const p of msg.players.slice(0,8))MP.players[String(p.id)]={id:String(p.id),name:String(p.name||'Player').slice(0,16),paint:hexOk(p.paint),host:!!p.host};mpRender()}
   else if(msg.t==='start'&&!MP.host){mpBegin(msg)}
-  else if(msg.t==='st'&&MP.active){MP.remote[id]=Object.assign(MP.remote[id]||{},{d:+msg.d||0,x:+msg.x||0,v:+msg.v||0,k:VK[msg.k]?msg.k:'coupe',c:hexOk(msg.c),n:String(msg.n||'Player').slice(0,12),at:performance.now()})}
-  else if(msg.t==='end'){MP.results[id]={name:String(msg.name||'Player').slice(0,12),score:+msg.score||0,dist:+msg.dist||0};mpResults()}
+  else if(msg.t==='st'&&MP.active){MP.remote[id]=Object.assign(MP.remote[id]||{},{d:+msg.d||0,x:+msg.x||0,v:+msg.v||0,k:VK[msg.k]?msg.k:'coupe',c:hexOk(msg.c),n:String(msg.n||'Player').slice(0,16),at:performance.now()})}
+  else if(msg.t==='end'){MP.results[id]={name:String(msg.name||'Player').slice(0,16),score:+msg.score||0,dist:+msg.dist||0};mpResults()}
   else if(msg.t==='bye'){delete MP.players[id];delete MP.remote[id];if(MP.host)mpLobby();else mpRender()}
   else if(msg.t==='close'&&!MP.host){mpLeave(true);mpStatus('The host closed the room.')}
 }
@@ -1457,12 +1596,13 @@ function setMute(m){muted=m;try{localStorage.setItem('eh_mute',m?'1':'0')}catch(
 $('bStart').onclick=()=>startRace({});$('bRestart').onclick=()=>{if(MP.active)return;startRace(LAST)};
 $('bAgain').onclick=()=>{if(MP.active){MP.active=false;toMenu();openTab('tMP')}else startRace(LAST)};
 $('bDaily').onclick=()=>{const d=dayInfo();startRace({daily:true,seed:d.seed,region:d.region,mods:d.mods.map(m=>m[0]),km:d.km,key:d.key,n:d.n})};
-function openTab(t){document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x.dataset.t===t));document.querySelectorAll('.tabp').forEach(p=>p.hidden=p.id!==t)}
+function openTab(t){document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x.dataset.t===t));document.querySelectorAll('.tabp').forEach(p=>p.hidden=p.id!==t);if(t==='tRec')lbShow();const tw=document.querySelector('.tabwrap');if(tw)tw.scrollTop=0}
 $('bMenu').onclick=toMenu;$('bQuit').onclick=toMenu;$('bResume').onclick=()=>setPause(false);
 $('bPause').onclick=()=>setPause(!paused);$('bCam').onclick=()=>cycleCam();
 function cycleCam(){cfg.view=String((+cfg.view+1)%VIEWS.length);saveCfg();if(mode==='play')toast(VW().n.toUpperCase(),'#fff');garageUI()}$('bMute').onclick=()=>{audioInit();setMute(!muted)};
 const KEYMAP={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowDown:'brake',KeyS:'brake',Space:'nitro',ShiftLeft:'nitro',ShiftRight:'nitro'};
 addEventListener('keydown',e=>{
+  if(e.target&&/^(INPUT|TEXTAREA)$/.test(e.target.tagName))return;
   const k=KEYMAP[e.code];if(k){K[k]=true;if(mode==='play')e.preventDefault()}
   if(!e.repeat){if(e.code==='KeyE'||e.code==='KeyX')shift(1);if(e.code==='KeyQ'||e.code==='KeyZ')shift(-1)}
   if(e.code==='KeyP'||e.code==='Escape')setPause(!paused);
