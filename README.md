@@ -41,7 +41,7 @@ Start 8th of 8, pass the rivals, beat the clock to every checkpoint and keep you
 - **Online multiplayer:** create a room, share the 5-letter code and race friends on the same road (up to 6 players).
 - **Missions and speed traps:** a new mission every checkpoint (+5 s when done), and speed cameras on the green gantries.
 - **Read the road:** corner warnings, a radar showing what's ahead, and a longer view distance. Notifications stay in a small side feed, out of the way.
-- **10 power-ups:** nitro, shield, magnet, double score, repair, extra time, ghost (drive through cars), time freeze, EMP blast (clears traffic and police) and turbo (endless nitro). Near-miss combos fill your nitro.
+- **10 power-ups:** nitro, shield, magnet, double score, repair, extra time, ghost (drive through cars), time freeze, EMP blast (clears traffic and police) and turbo rush (6 seconds unstoppable: smash through traffic with no damage, then nitro refills). Near-miss combos fill your nitro.
 - **Difficulty modes:** Chill, Normal and Insane. Unlock new start regions by reaching them.
 - **Records and badges:** career stats, your top 5 runs and 12 badges to earn, all saved in your browser.
 - **Keyboard and touch controls:** works on phones and tablets.

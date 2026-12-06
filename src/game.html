@@ -184,15 +184,15 @@ body.touch .br{bottom:calc(100px + env(safe-area-inset-bottom,0px));width:120px}
 .lbhead{display:flex;justify-content:space-between;align-items:baseline;gap:4px 10px;margin-top:12px;flex-wrap:wrap}
 .lbhead b{font-family:"Racing Sans One",sans-serif;font-weight:400;font-size:20px}
 .lbhead span{font-size:12px;opacity:.75}
-.lbl{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:4px}
-.lbl li{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto minmax(0,auto);gap:10px;align-items:center;background:rgba(255,255,255,.05);border-radius:9px;padding:6px 10px;font-size:14px}
-.lbl .r{font:15px Bungee,sans-serif}
-.lbl .n{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.lbl .v{font-family:"Share Tech Mono",monospace;color:var(--sun);white-space:nowrap}
-.lbl .x{font-size:12px;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.lbl li.me{background:rgba(255,207,58,.16);outline:1px solid rgba(255,207,58,.5)}
-.lbl li:nth-child(1) .r{color:#ffcf3a}.lbl li:nth-child(2) .r{color:#d6dbe4}.lbl li:nth-child(3) .r{color:#e3a06a}
-.lbl li.empty{display:block;opacity:.8}
+.lbrank{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:4px}
+.lbrank li{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto minmax(0,auto);gap:10px;align-items:center;background:rgba(255,255,255,.05);border-radius:9px;padding:6px 10px;font-size:14px}
+.lbrank .r{font:15px Bungee,sans-serif}
+.lbrank .n{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lbrank .v{font-family:"Share Tech Mono",monospace;color:var(--sun);white-space:nowrap}
+.lbrank .x{font-size:12px;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lbrank li.me{background:rgba(255,207,58,.16);outline:1px solid rgba(255,207,58,.5)}
+.lbrank li:nth-child(1) .r{color:#ffcf3a}.lbrank li:nth-child(2) .r{color:#d6dbe4}.lbrank li:nth-child(3) .r{color:#e3a06a}
+.lbrank li.empty{display:block;opacity:.8}
 @media(min-width:980px) and (min-height:540px){
   #menu{align-items:center;padding-block:max(14px,env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-bottom,0px))}
   .panel.mp2{height:min(calc(100svh - 28px),880px);margin-block:0}
@@ -371,12 +371,12 @@ kbd{display:inline-block;min-width:24px;padding:0 6px;border-radius:6px;backgrou
             <div class="lbtabs" role="tablist"><button data-lb="daily" class="on" type="button">Today's daily</button><button data-lb="top" type="button">Top racers</button><button data-lb="me" type="button">My records</button></div>
             <div id="lbDaily" class="lbsec">
               <div class="lbhead"><b id="lbDailyTitle">Daily challenge</b><span id="lbDailyMeta"></span></div>
-              <ol class="lbl" id="lbDailyList"></ol>
+              <ol class="lbrank" id="lbDailyList"></ol>
               <p class="lbnote" id="lbDailyNote"></p>
             </div>
             <div id="lbTop" class="lbsec" hidden>
               <div class="lbhead"><b>Top racers · endless mode</b><span>best score per driver</span></div>
-              <ol class="lbl" id="lbTopList"></ol>
+              <ol class="lbrank" id="lbTopList"></ol>
               <p class="lbnote" id="lbTopNote"></p>
             </div>
             <div id="lbMe" class="lbsec" hidden>
@@ -428,7 +428,7 @@ kbd{display:inline-block;min-width:24px;padding:0 6px;border-radius:6px;backgrou
               <div class="pu"><b style="background:#94a3b8">G</b>Ghost: drive through cars for 7 s</div>
               <div class="pu"><b style="background:#7dd3fc;color:#0c0a1f">F</b>Time freeze: clock stops for 8 s</div>
               <div class="pu"><b style="background:#facc15;color:#0c0a1f">E</b>EMP: clears traffic and police ahead</div>
-              <div class="pu"><b style="background:#f97316">X</b>Turbo: endless nitro for 6 s</div>
+              <div class="pu"><b style="background:#f97316">X</b>Turbo rush: 6 s unstoppable, smash traffic with no damage, nitro refills after</div>
             </div>
             <p style="font-size:13px">Read the road: the corner warning under the timer calls the next bend (green easy, yellow medium, red sharp) and the radar on the right shows traffic, rivals, police and power-ups ahead. Each checkpoint brings a new mission worth +5 s, and green gantries are speed traps. Police lock onto your lane about once a second, so switch lanes late to dodge them, outrun them with nitro, or lure them into traffic. The car has momentum: it slides if you turn too hard, grips less in rain, snow and sand, slows uphill and speeds up downhill. Tuck in behind a car to slipstream (less drag, nitro charges). Pass slow traffic close for near-miss combos.</p>
           </div>
@@ -532,7 +532,7 @@ for(const b of BIOMES){b.cloudC=mix(hex(b.sky[2]),[255,255,255],.55);b.G=b.grass
   b.terms=[0,1].map(l=>[1,2,3,5,8].map(f=>[f,(.5/f)*(.6+hash(f+l*9+b.name.length)),hash(f*3+l)*6.28]))}
 let RO=0;
 const biomeOf=i=>(Math.floor(i/BL)+RO)%BIOMES.length;
-const PU={nitro:{c:'#22d3ee',l:'N',n:'Nitro refill'},shield:{c:'#3b82f6',l:'S',n:'Shield'},magnet:{c:'#ef4444',l:'M',n:'Magnet'},x2:{c:'#22c55e',l:'×2',n:'Double score'},repair:{c:'#f59e0b',l:'+',n:'Repair kit'},time:{c:'#a855f7',l:'T',n:'+6 seconds'},ghost:{c:'#94a3b8',l:'G',n:'Ghost mode'},freeze:{c:'#7dd3fc',l:'F',n:'Time freeze'},emp:{c:'#facc15',l:'E',n:'EMP blast'},turbo:{c:'#f97316',l:'X',n:'Turbo: endless nitro'}};
+const PU={nitro:{c:'#22d3ee',l:'N',n:'Nitro refill'},shield:{c:'#3b82f6',l:'S',n:'Shield'},magnet:{c:'#ef4444',l:'M',n:'Magnet'},x2:{c:'#22c55e',l:'×2',n:'Double score'},repair:{c:'#f59e0b',l:'+',n:'Repair kit'},time:{c:'#a855f7',l:'T',n:'+6 seconds'},ghost:{c:'#94a3b8',l:'G',n:'Ghost mode'},freeze:{c:'#7dd3fc',l:'F',n:'Time freeze'},emp:{c:'#facc15',l:'E',n:'EMP blast'},turbo:{c:'#f97316',l:'X',n:'Turbo rush: unstoppable for 6 s'}};
 const PROP_R={cactus:.1,mesa:.9,sakura:.2,lantern:.08,lavarock:.2,deadtree:.1,palm:.12,pine:.22,snowpine:.22,rock:.2,lamp:.06,tower:.55,billboard:.4,limit:.06,km:.06};
 const CARS=[
  {name:'Vela GT',cls:'Grand tourer',kind:'coupe',top:1,acc:.3,grip:1,dur:1,pw:500,un:0,perk:'Balanced: no weak spots'},
@@ -762,11 +762,11 @@ function toast(msg,col){notify(msg,col,true)}
 function sign(a,b,t){notify(a+'  ·  '+b,'#86efac',true);if(t){const e=$('tadd');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),1800)}}
 function boostPop(t){notify(t+(coarse?'  ·  tap NITRO':'  ·  press SPACE'),'#22d3ee',true);$('nbar').classList.add('pulse');setTimeout(()=>$('nbar').classList.remove('pulse'),1600);sfx.boost();return;$('boostT').textContent=t;$('boostK').textContent=coarse?'NITRO':'SPACE';const el=$('boost');el.classList.remove('show');void el.offsetWidth;el.classList.add('show');sfx.boost()}
 function sparks(x,y,n,dir){for(let i=0;i<n;i++)S.sparks.push({x,y,vx:(dir||(Math.random()-.5)*2)*(80+Math.random()*260),vy:-80-Math.random()*240,t:0})}
-function damage(v){if(RU('glass')&&v>=5)S.hp=0;else S.hp=Math.max(0,S.hp-v*DF().dm/CAR().dur);if(S.hp<=0&&mode==='play')gameOver('WRECKED','Your car is too damaged to drive.')}
+function damage(v){if(S.turbo>0)return;if(RU('glass')&&v>=5)S.hp=0;else S.hp=Math.max(0,S.hp-v*DF().dm/CAR().dur);if(S.hp<=0&&mode==='play')gameOver('WRECKED','Your car is too damaged to drive.')}
 
 function crash(c){
   const pw=playerW();
-  if(S.shield>0){c.hit=true;c.fly=.001;c.spin=Math.random()<.5?-1:1;const p=150*mult();S.score+=p;S.smashed++;floater('SMASH +'+fmt(p),'#8fd3ff');sfx.smash();S.shake=.25;sparks(W/2,H*.75,16);return}
+  if(S.shield>0||S.turbo>0){c.hit=true;c.fly=.001;c.spin=Math.random()<.5?-1:1;if(c===S.chase){S.chase=null;sirenOn(false);S.esc++}c.chase=0;const p=(S.turbo>0?250:150)*mult();S.score+=p;S.smashed++;floater((S.turbo>0?'RUSH SMASH +':'SMASH +')+fmt(p),S.turbo>0?'#fdba74':'#8fd3ff');sfx.smash();S.shake=.25;sparks(W/2,H*.75,16);return}
   if(S.inv>0||S.ghost>0)return;
   if(S.ms&&S.ms.k==='clean'&&!S.ms.done)S.ms.fail=true;
   const rel=clamp((S.speed-c.speed)/maxS(),0,1);
@@ -776,7 +776,7 @@ function crash(c){
 }
 function bumpRival(c){
   if(c.cd>0||S.ghost>0)return;c.cd=1;
-  if(S.shield>0){c.speed*=.6;c.off+=(c.off>S.x?.35:-.35);c.tgt=clamp(c.off,-.7,.7);sfx.smash();floater('SHOVE','#8fd3ff');return}
+  if(S.shield>0||S.turbo>0){c.speed*=.6;c.off+=(c.off>S.x?.35:-.35);c.tgt=clamp(c.off,-.7,.7);sfx.smash();floater('SHOVE','#8fd3ff');return}
   if(c.z>S.pos+PZ)S.speed=Math.min(S.speed,c.speed*.9);else c.speed=S.speed*.85;
   const sd=S.x>c.off?1:-1;S.vx=sd*.9;S.x+=sd*.06;c.off-=sd*.12;c.tgt=c.off;S.shake=.3;sfx.thud();sparks(W/2-sd*60,H*.78,10,-sd);floater('CONTACT','#ffb36b');damage(7);
 }
@@ -793,7 +793,7 @@ function collect(it){
   if(it.t==='time')S.time+=6;
   if(it.t==='ghost')S.ghost=7*PUX();
   if(it.t==='freeze')S.freeze=8*PUX();
-  if(it.t==='turbo')S.turbo=6*PUX();
+  if(it.t==='turbo'){S.turbo=6*PUX();S.kick=.7;S.shake=Math.max(S.shake,.2);noise(.6,.35,400);tone(80,320,.6,'sawtooth',.12)}
   let label=d.n;
   if(it.t==='emp'){const pz=S.pos+PZ;let n=0;for(const c of S.cars)if(!c.rival&&!c.remote&&!c.fly&&c.z>pz-SEG*3&&c.z<pz+SEG*40){c.fly=.001;c.spin=Math.random()<.5?-1:1;n++;if(c===S.chase){S.chase=null;sirenOn(false)}c.chase=0}
     const p=200*n*m;S.score+=p;S.shake=.3;noise(.5,.4,600);tone(900,60,.6,'sawtooth',.12);label='EMP blast: '+n+' cars cleared'}
@@ -879,11 +879,12 @@ function update(dt){
     else if(cfg.trans==='auto'||!play){if(s.rpm>7400&&s.gear<5&&s.shiftT<=0){s.gear++;s.shiftT=.18;if(play){sfx.shift();if(s.rpm>6800){s.pop=.14;noise(.08,.35,500);setTimeout(()=>noise(.06,.25,700),70)}}}else if(s.rpm<3000&&s.gear>0&&s.shiftT<=0){s.gear--;s.shiftT=.12}}
     let a=0;
     if(over)a=-mx*.6;else if(B)a=drifting?-mx*.1:-mx*1.15;else if(car.ev)a=mx*car.acc*1.7*(1-.62*Math.min(1,pct));else if(s.shiftT<=0)a=mx*car.acc*GR[s.gear]*tq(s.rpm);
-    const can=(s.turbo>0||!RU('nonitro'))&&(N||s.turbo>0)&&s.speed>mx*.15&&(s.turbo>0||(s.nitro>0&&(s.boost||s.nitro>=.3)));
-    if(can){if(!s.boost){tone(200,90,.3,'sawtooth',.08);tone(60,30,.4,'sine',.3);s.kick=.45;s.shake=Math.max(s.shake,.12)}s.boost=true;if(s.turbo<=0)s.nitro=Math.max(0,s.nitro-dt*(car.kind==='roadster'?.18:.3));a+=mx*.75}else s.boost=false;
-    if(!s.boost&&s.rpm>=8000&&a>0)a=0;
-    if(!car.ev&&s.speed>GT[s.gear]*mx*1.04&&!s.boost)a-=mx*.4;
-    if(s.boost&&s.speed>mx*1.3)a=Math.min(a,0);
+    const can=!RU('nonitro')&&N&&s.speed>mx*.15&&s.nitro>0&&(s.boost||s.nitro>=.3);
+    if(can){if(!s.boost){tone(200,90,.3,'sawtooth',.08);tone(60,30,.4,'sine',.3);s.kick=.45;s.shake=Math.max(s.shake,.12)}s.boost=true;s.nitro=Math.max(0,s.nitro-dt*(car.kind==='roadster'?.18:.3));a+=mx*.75}else s.boost=false;
+    const rush=s.turbo>0;if(rush)a+=mx*.42;
+    if(!s.boost&&!rush&&s.rpm>=8000&&a>0)a=0;
+    if(!car.ev&&s.speed>GT[s.gear]*mx*1.04&&!s.boost&&!rush)a-=mx*.4;
+    if((s.boost||rush)&&s.speed>mx*(s.boost&&rush?1.42:s.boost?1.3:1.22))a=Math.min(a,0);
     a-=mx*.1*pct*pct*(s.drafting?.45:1)+(s.speed>1?mx*.015:0);
     {const sl=(ps.y2-ps.y1)/SEG;if(!(car.kind==='jupiter'&&sl>0))a-=sl*3600}
     if(B&&car.kind==='pod'&&play)s.nitro=Math.min(1,s.nitro+dt*.12);
@@ -904,7 +905,8 @@ function update(dt){
   s.sky+=ps.curve*pct*dt*28;
   if(play&&racing){
     const m=mult();s.score+=s.speed*dt*.005*m;
-    for(const k of['inv','shield','magnet','x2','flash','bump','ghost','freeze','turbo'])s[k]=Math.max(0,s[k]-dt);
+    const tb0=s.turbo;for(const k of['inv','shield','magnet','x2','flash','bump','ghost','freeze','turbo'])s[k]=Math.max(0,s[k]-dt);
+    if(tb0>0&&s.turbo<=0){s.nitro=1;s.nFull=true;notify('Turbo rush over · nitro refilled','#fdba74',true);sfx.power()}
     s.comboT-=dt*(car.kind==='aura'?.5:1);if(s.comboT<=0)s.combo=0;
     if(s.daily&&!s.dClear&&runKm()>=GO.km){s.dClear=true;fireworks();gameOver('DAILY CLEARED','You beat today\'s challenge. Come back tomorrow for a new one.');return}
     if(s.freeze<=0)s.time-=dt;if(!s.ms)newMission();msAdd('spd',Math.round(s.speed*.018));
@@ -969,7 +971,7 @@ function update(dt){
     const r0=c.pz-pz0,r1=c.z-pz1,Lz=c.kind==='truck'?380:300;
     if(Math.min(r0,r1)<Lz&&Math.max(r0,r1)>-Lz*.6&&Math.abs(c.off-s.x)<(c.w+car.pw)/ROAD/2*.88){
       if(c.rival)bumpRival(c);
-      else if(c.chase>0&&s.ghost<=0){c.chase=0;s.chase=null;sirenOn(false);c.speed*=.4;c.hit=true;s.time=Math.max(.1,s.time-8);damage(8);s.shake=.5;sfx.crash();toast('BUSTED  −8 s','#ff5a6a')}
+      else if(c.chase>0&&s.ghost<=0&&s.turbo<=0){c.chase=0;s.chase=null;sirenOn(false);c.speed*=.4;c.hit=true;s.time=Math.max(.1,s.time-8);damage(8);s.shake=.5;sfx.crash();toast('BUSTED  −8 s','#ff5a6a')}
       else if(!c.hit)crash(c);
     }
     if(!c.rival&&!c.passed&&r1<-Lz){c.passed=true;if(!c.hit)msAdd('pass',1);
@@ -1278,7 +1280,7 @@ function render(){
     if(n===pn&&BACK>0)drawPlayer(night);
   }
   if(b.weather&&!ps.tunnel)drawWeather(b.weather,bt);
-  if((s.boost||s.turbo>0)&&!RM&&cfg.fx!=='off'){ctx.strokeStyle='rgba(255,255,255,.22)';ctx.lineWidth=1.5;ctx.beginPath();
+  if((s.boost||s.turbo>0)&&!RM&&cfg.fx!=='off'){ctx.strokeStyle=s.turbo>0?'rgba(255,150,60,.4)':'rgba(255,255,255,.22)';ctx.lineWidth=1.5;ctx.beginPath();
     for(let k=0;k<14;k++){const sd=k%2?1:-1,yy=H*(.1+Math.random()*.55),x0=sd<0?Math.random()*W*.12:W-Math.random()*W*.12;ctx.moveTo(x0,yy);ctx.lineTo(x0+sd*(30+Math.random()*60),yy+(Math.random()-.5)*8)}ctx.stroke()}
   for(const p of s.smoke){ctx.fillStyle=p.tyre?`rgba(225,225,230,${.35*(1-p.t/1.4)})`:`rgba(${s.hp<25?'50,45,45':'120,120,125'},${.45*(1-p.t/1.4)})`;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill()}
   ctx.strokeStyle='#ffd15a';ctx.lineWidth=2;ctx.beginPath();for(const p of s.sparks){ctx.moveTo(p.x,p.y);ctx.lineTo(p.x-p.vx*.03,p.y-p.vy*.03)}ctx.stroke();
@@ -1298,7 +1300,9 @@ function drawPlayer(night){
   if(s.bounce)y+=(Math.random()-.3)*w*.03;
   if(s.inv>0&&Math.floor(s.t*12)%2&&mode==='play')return;
   ctx.save();ctx.translate(W/2+LOOK,y+s.pitch*w);ctx.rotate(s.roll+s.steer*.015);
-  if(s.boost||s.turbo>0){for(const ex of[-.3,.3]){const fl=w*(.05+Math.random()*.04);
+  if(s.turbo>0){const g=ctx.createRadialGradient(0,-w*.25,w*.2,0,-w*.25,w*.95);g.addColorStop(0,`rgba(255,120,30,${.28+.1*Math.sin(s.t*14)})`);g.addColorStop(1,'rgba(255,120,30,0)');ctx.fillStyle=g;ctx.fillRect(-w,-w*1.2,w*2,w*1.4);
+    for(const ex of[-.3,.3]){const fl=w*(.12+Math.random()*.08);ctx.fillStyle='rgba(255,90,20,.85)';ctx.beginPath();ctx.ellipse(ex*w,-w*.02,w*.07,fl,0,0,7);ctx.fill();ctx.fillStyle='rgba(255,230,120,.95)';ctx.beginPath();ctx.ellipse(ex*w,-w*.04,w*.035,fl*.5,0,0,7);ctx.fill()}}
+  if(s.boost){for(const ex of[-.3,.3]){const fl=w*(.05+Math.random()*.04);
     ctx.fillStyle='rgba(255,140,40,.85)';ctx.beginPath();ctx.ellipse(ex*w,-w*.06,w*.045,fl,0,0,7);ctx.fill();
     ctx.fillStyle='rgba(150,230,255,.95)';ctx.beginPath();ctx.ellipse(ex*w,-w*.06,w*.025,fl*.55,0,0,7);ctx.fill()}}
   if(s.pop>0){for(const ex of[-.3,.3]){ctx.fillStyle=`rgba(255,${150+Math.random()*80|0},40,.9)`;ctx.beginPath();ctx.arc(ex*w+(Math.random()-.5)*w*.03,-w*.06,w*(.04+Math.random()*.03),0,7);ctx.fill()}}
