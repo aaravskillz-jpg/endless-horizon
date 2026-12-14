@@ -1,0 +1,237 @@
+// Endless Horizon automated test suite.
+// Run:  node tests/smoke.cjs        (after ./build.sh)
+// Exit code 0 = every test passed. Uses Playwright with Chromium.
+const { chromium, devices } = require('playwright');
+const http = require('http');
+const fs = require('fs');
+const path = require('path');
+
+const ROOT = path.resolve(__dirname, '..');
+const INDEX = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+const results = [];
+const QUICK = process.argv.includes('--quick');
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+// ---------- local servers: the game, and a fake Supabase REST API ----------
+function serveGame(lbUrl) {
+  const withLB = lbUrl ? INDEX.replace("const LB={url:'',key:''};", `const LB={url:'${lbUrl}',key:'testkey'};`) : INDEX;
+  if (lbUrl && withLB === INDEX) throw new Error('could not find the LB config line in index.html');
+  return listen((req, res) => {
+    const u = req.url.split('?')[0];
+    if (u === '/' || u === '/index.html') { res.writeHead(200, { 'Content-Type': 'text/html' }); res.end(withLB); return; }
+    const f = path.join(ROOT, path.normalize(u).replace(/^([/\\])+/, ''));
+    if (f.startsWith(ROOT) && fs.existsSync(f) && fs.statSync(f).isFile()) { res.writeHead(200); res.end(fs.readFileSync(f)); return; }
+    res.writeHead(404); res.end();
+  });
+}
+function fakeSupabase() {
+  const players = { 'seed-1': 'TurboFalcon', 'seed-2': 'NeonViper' }, scores = [];
+  const day = new Date(); const key = day.getFullYear() + '-' + String(day.getMonth() + 1).padStart(2, '0') + '-' + String(day.getDate()).padStart(2, '0');
+  scores.push({ player_id: 'seed-1', mode: 'daily', day: key, score: 18000, km: 4.2, car: 'Vela GT', cleared: true });
+  scores.push({ player_id: 'seed-2', mode: 'endless', day: null, score: 30000, km: 6.1, car: 'Kestrel R', cleared: false });
+  const srv = listen((req, res) => {
+    const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'apikey, authorization, content-type, prefer', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS' };
+    const send = (code, body) => { res.writeHead(code, Object.assign({ 'Content-Type': 'application/json' }, cors)); res.end(body === undefined ? '' : JSON.stringify(body)); };
+    if (req.method === 'OPTIONS') return send(204);
+    if (req.headers.apikey !== 'testkey' || req.headers.authorization !== 'Bearer testkey') return send(401, { message: 'bad key' });
+    const u = new URL(req.url, 'http://x');
+    if (req.method === 'POST') {
+      let b = ''; req.on('data', d => b += d); req.on('end', () => {
+        const j = JSON.parse(b || '{}');
+        if (u.pathname === '/rest/v1/players') {
+          if (players[j.id] || Object.values(players).some(n => n.toLowerCase() === String(j.name).toLowerCase())) return send(409, { code: '23505' });
+          players[j.id] = j.name; return send(201);
+        }
+        if (u.pathname === '/rest/v1/scores') { if (!players[j.player_id]) return send(409, {}); scores.push(j); srv.posted.push(j); return send(201); }
+        send(404, {});
+      }); return;
+    }
+    const view = u.pathname.split('/').pop(), best = {};
+    if (view === 'daily_best') {
+      const d = (u.searchParams.get('day') || '').replace('eq.', '');
+      for (const s of scores) if (s.mode === 'daily' && s.day === d) { const b = best[s.player_id]; if (!b || s.km > b.km || (s.km === b.km && s.score > b.score)) best[s.player_id] = s; }
+      return send(200, Object.values(best).sort((a, b) => b.km - a.km || b.score - a.score).map(s => ({ name: players[s.player_id], km: s.km, score: s.score, car: s.car, cleared: !!s.cleared })));
+    }
+    if (view === 'endless_best') {
+      for (const s of scores) if (s.mode === 'endless') { const b = best[s.player_id]; if (!b || s.score > b.score) best[s.player_id] = s; }
+      return send(200, Object.values(best).sort((a, b) => b.score - a.score).map(s => ({ name: players[s.player_id], score: s.score, km: s.km, car: s.car })));
+    }
+    send(404, {});
+  });
+  srv.posted = []; return srv;
+}
+function listen(handler) { const s = http.createServer(handler); s.listen(0, '127.0.0.1'); return s; }
+const urlOf = s => 'http://127.0.0.1:' + s.address().port;
+
+// ---------- helpers ----------
+let browser;
+async function page(opts = {}, ctx) {
+  const c = ctx || await browser.newContext(Object.assign({ viewport: { width: 1280, height: 760 } }, opts));
+  const p = await c.newPage(); p.errs = [];
+  p.on('pageerror', e => p.errs.push('pageerror: ' + e.message));
+  p.on('console', m => { if (m.type() === 'error' && !/409|Failed to load resource/.test(m.text())) p.errs.push('console: ' + m.text()); });
+  return p;
+}
+const gameURL = (q = '') => 'file://' + ROOT + '/index.html?debug=1' + q;
+async function alive(p) {
+  const sig = () => p.evaluate(() => { const c = document.getElementById('c'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let h = 0; for (let i = 0; i < d.length; i += 4097) h = (h * 31 + d[i]) | 0; return h; });
+  const a = await sig(); await sleep(450); const b = await sig();
+  if (a === b) throw new Error('game froze (canvas stopped changing)');
+}
+const eh = (p, expr) => p.evaluate(expr);
+function noErrors(p) { if (p.errs.length) throw new Error(p.errs.slice(0, 3).join(' | ')); }
+function ok(cond, msg) { if (!cond) throw new Error(msg); }
+async function test(name, fn) {
+  const t = Date.now();
+  try { await fn(); results.push({ name, pass: true, ms: Date.now() - t }); console.log('PASS', name); }
+  catch (e) { results.push({ name, pass: false, ms: Date.now() - t, err: e.message }); console.log('FAIL', name, '\n     ', e.message); }
+}
+async function startRace(p) { await p.click('#bStart'); await sleep(4300); }
+async function quitToMenu(p) { await p.click('#bPause'); await p.click('#bQuit'); await sleep(300); }
+
+// ---------- tests ----------
+(async () => {
+  browser = await chromium.launch();
+
+  await test('menu loads, shows version, keeps animating', async () => {
+    const p = await page(); await p.goto(gameURL()); await sleep(1200);
+    await alive(p); ok(/v\d/.test(await p.textContent('#bNews')), 'version label missing');
+    ok((await p.textContent('#pName')).length >= 3, 'driver name missing'); noErrors(p); await p.close();
+  });
+
+  await test('laptop screens fit without scrolling', async () => {
+    for (const [w, h] of [[1280, 720], [1366, 768], [1440, 900]]) {
+      const p = await page({ viewport: { width: w, height: h } }); await p.goto(gameURL()); await sleep(900);
+      const r = await p.evaluate(() => ({ foot: document.querySelector('.mfoot').getBoundingClientRect().bottom, vh: innerHeight }));
+      ok(r.foot <= r.vh, `${w}x${h}: start button is below the screen (${Math.round(r.foot)} > ${r.vh})`); noErrors(p); await p.close();
+    }
+  });
+
+  await test('cameras, switching, restart and quit never freeze', async () => {
+    const p = await page(); await p.goto(gameURL()); await sleep(800);
+    for (const v of ['0', '1', '2']) {
+      await p.click(`.segc[data-o=view] button[data-v="${v}"]`); await p.click('#bStart'); await sleep(600); await alive(p);
+      await p.click('#bCam'); await sleep(300); await alive(p); await p.click('#bCam'); await sleep(300); await alive(p);
+      await p.click('#bPause'); await p.click('#bRestart'); await sleep(600); await alive(p);
+      await quitToMenu(p); await alive(p);
+    }
+    noErrors(p); await p.close();
+  });
+
+  for (const diff of QUICK ? ['normal'] : ['easy', 'normal', 'extreme']) {
+    await test(`self-driving run on ${diff}`, async () => {
+      const p = await page(); await p.goto(gameURL('&autopilot=1')); await sleep(800);
+      await p.click(`.segc[data-o=diff] button[data-v="${diff}"]`); await startRace(p);
+      for (let i = 0; i < (QUICK ? 4 : 10); i++) { await sleep(2500); await alive(p); }
+      const st = await eh(p, () => ({ km: (window.__eh.S.pos - 3000) * .005 / 1000, mode: window.__eh.mode, hp: window.__eh.S.hp }));
+      ok(st.km > 0.3, 'car barely moved: ' + st.km.toFixed(2) + ' km'); noErrors(p); await p.close();
+    });
+  }
+
+  await test('daily challenge starts and tracks progress', async () => {
+    const p = await page(); await p.goto(gameURL('&autopilot=1')); await sleep(800);
+    await p.click('#bDaily'); await sleep(8000); await alive(p);
+    ok(await eh(p, () => window.__eh.S.daily), 'not in daily mode');
+    ok(/Daily: \d/.test(await p.textContent('#dailyHud')), 'daily progress not shown'); noErrors(p); await p.close();
+  });
+
+  await test('every car can race', async () => {
+    const p = await page(); await p.goto(gameURL('&autopilot=1')); await p.evaluate(() => localStorage.setItem('eh_best', '999999')); await p.reload(); await sleep(800);
+    const n = await eh(p, () => window.__eh.CARS.length);
+    for (let i = 0; i < n; i++) {
+      await p.evaluate(i => { window.__eh.cfg.car = i; }, i); await p.click('#bStart'); await sleep(QUICK ? 900 : 1600); await alive(p); await quitToMenu(p);
+    }
+    noErrors(p); await p.close();
+  });
+
+  await test('every power-up works', async () => {
+    const p = await page(); await p.goto(gameURL('&autopilot=1')); await sleep(800); await startRace(p);
+    const timed = { shield: 'shield', magnet: 'magnet', x2: 'x2', ghost: 'ghost', freeze: 'freeze', turbo: 'turbo' };
+    for (const t of ['nitro', 'shield', 'magnet', 'x2', 'repair', 'time', 'ghost', 'freeze', 'emp', 'turbo']) {
+      await p.evaluate(t => window.__eh.give(t), t); await sleep(150);
+      if (timed[t]) ok(await p.evaluate(k => window.__eh.S[k] > 0, timed[t]), t + ' did not start');
+      await sleep(400); await alive(p);
+    }
+    const hp0 = await eh(p, () => window.__eh.S.hp); await sleep(2500); const hp1 = await eh(p, () => window.__eh.S.hp);
+    ok(hp1 >= hp0, 'took damage during Turbo Rush'); noErrors(p); await p.close();
+  });
+
+  await test('game over, rank, share text and leaderboard', async () => {
+    const p = await page(); await p.goto(gameURL('&autopilot=1')); await sleep(800); await startRace(p); await sleep(3000);
+    await p.evaluate(() => window.__eh.gameOver()); await sleep(1500);
+    ok(!(await p.isHidden('#over')), 'game over screen not shown');
+    ok(/#\d+ on your leaderboard/.test(await p.textContent('#oRank')), 'rank missing');
+    await p.click('#bShare'); await sleep(300);
+    const shared = (await p.textContent('#bShare')) + ' ' + (await p.inputValue('#shareBox'));
+    ok(/Copied|beat me|Copy/.test(shared), 'share did nothing');
+    await p.click('#bMenu'); await sleep(300); await p.click('.tabs button[data-t=tRec]'); await sleep(300);
+    ok((await p.$$('#lbDailyList li')).length > 0, 'daily board empty');
+    await p.click('.lbtabs button[data-lb=me]'); await sleep(200);
+    ok((await p.$$('#runs tr')).length >= 1, 'my runs table empty'); noErrors(p); await p.close();
+  });
+
+  await test('phone layout: no sideways scroll, touch controls shown', async () => {
+    const ctx = await browser.newContext({ ...devices['iPhone 13'] }); const p = await page({}, ctx);
+    await p.goto(gameURL()); await sleep(900);
+    const w = await p.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: innerWidth }));
+    ok(w.sw <= w.iw + 1, 'page wider than the phone screen');
+    await p.tap('#bStart'); await sleep(1500); ok(!(await p.isHidden('#touch')), 'touch controls hidden'); await alive(p);
+    noErrors(p); await ctx.close();
+  });
+
+  // Multiplayer uses BroadcastChannel in local test mode (?mp=local), which needs an http origin.
+  const game = serveGame(); await sleep(200); const base = urlOf(game) + '/index.html?debug=1&mp=local&autopilot=1';
+
+  await test('private room: create, join, race, results', async () => {
+    const ctx = await browser.newContext({ viewport: { width: 1100, height: 680 } });
+    const A = await page({}, ctx), B = await page({}, ctx);
+    await A.goto(base); await B.goto(base); await sleep(900);
+    await A.click('.tabs button[data-t=tMP]'); await A.click('#bHost'); await sleep(400);
+    const code = ((await A.textContent('#mpStatus')).match(/Room code: (\w{5})/) || [])[1]; ok(code, 'no room code');
+    await B.click('.tabs button[data-t=tMP]'); await B.fill('#mpCode', code); await B.click('#bJoin'); await sleep(1000);
+    ok((await A.$$('#mpList li')).length === 2, 'host does not see the guest');
+    await A.click('#bMPStart'); await sleep(7000);
+    ok(await eh(B, () => window.__eh.MP.active), 'guest did not start'); ok((await A.textContent('#mpHud')).length > 0, 'no opponent gap in HUD');
+    await B.evaluate(() => window.__eh.gameOver()); await A.evaluate(() => window.__eh.gameOver()); await sleep(1800);
+    ok((await A.$$('#mpRes li')).length === 2, 'results table incomplete');
+    noErrors(A); noErrors(B); await ctx.close();
+  });
+
+  await test('quick match pairs two players and starts', async () => {
+    const ctx = await browser.newContext({ viewport: { width: 1100, height: 680 } });
+    const A = await page({}, ctx), B = await page({}, ctx);
+    await A.goto(base); await B.goto(base); await sleep(900);
+    await A.click('.tabs button[data-t=tMP]'); await A.click('#bQuick'); await sleep(1500);
+    ok(await eh(A, () => window.__eh.MP.host && window.__eh.MP.quick), 'first player did not open a quick match');
+    await B.click('.tabs button[data-t=tMP]'); await B.click('#bQuick'); await sleep(1500);
+    ok(await eh(B, () => !!window.__eh.MP.code && !window.__eh.MP.host), 'second player was not matched');
+    await sleep(13500);
+    ok(await eh(A, () => window.__eh.MP.active) && await eh(B, () => window.__eh.MP.active), 'quick match race did not start');
+    noErrors(A); noErrors(B); await ctx.close();
+  });
+  game.close();
+
+  await test('online leaderboard: unique names, submit, boards', async () => {
+    const sb = fakeSupabase(); await sleep(150); const g = serveGame(urlOf(sb)); await sleep(150);
+    const p = await page(); await p.goto(urlOf(g) + '/index.html?debug=1&autopilot=1'); await sleep(1200);
+    await p.click('#bEditName'); await p.fill('#nameIn', 'turbofalcon'); await p.press('#nameIn', 'Enter'); await sleep(400);
+    ok(/taken/.test(await p.textContent('#nameMsg')), 'taken name was accepted');
+    await p.fill('#nameIn', 'Tester One'); await p.press('#nameIn', 'Enter'); await sleep(400);
+    ok((await p.textContent('#pName')) === 'Tester One', 'name not saved');
+    await p.click('#bDaily'); await sleep(6000); await p.evaluate(() => window.__eh.gameOver()); await sleep(1500);
+    ok(sb.posted.length === 1 && sb.posted[0].mode === 'daily', 'daily score not submitted');
+    await p.click('#bMenu'); await sleep(300); await p.click('.tabs button[data-t=tRec]'); await sleep(700);
+    const rows = await p.$$eval('#lbDailyList li', l => l.map(x => x.textContent));
+    ok(rows.some(r => /Tester One/.test(r)) && rows.some(r => /TurboFalcon/.test(r)), 'daily board missing players: ' + rows.join(' / '));
+    await p.click('.lbtabs button[data-lb=top]'); await sleep(500);
+    ok((await p.$$eval('#lbTopList li', l => l.map(x => x.textContent))).some(r => /NeonViper/.test(r)), 'top board missing');
+    noErrors(p); await p.close(); g.close(); sb.close();
+  });
+
+  await browser.close();
+  const failed = results.filter(r => !r.pass);
+  const summary = `${results.length - failed.length}/${results.length} tests passed`;
+  console.log('\n' + summary);
+  fs.writeFileSync(path.join(__dirname, 'last-run.json'), JSON.stringify({ when: new Date().toISOString(), summary, results }, null, 2));
+  process.exit(failed.length ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(2); });

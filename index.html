@@ -29,6 +29,16 @@
 :root{color-scheme:dark;--ink:#0c0a1f;--sun:#ffcf3a;--cy:#22d3ee;--red:#ff2d55;--hwy:#0b6b3a;--panel:rgba(12,10,31,.9);--line:rgba(255,255,255,.16)}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
+.flinks{display:flex;gap:6px 14px;flex-wrap:wrap;align-items:center}
+.linkb{background:none;border:0;padding:4px 0;color:#c4b5fd;font:600 13px "Chakra Petch",sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.linkb:hover{color:#fff}
+.newsl{max-height:min(56vh,460px);overflow:auto;margin-top:8px}
+.newsl h3{font:16px "Racing Sans One",sans-serif;margin:12px 0 4px;color:var(--sun)}
+.newsl ul{margin:0;padding-left:18px;font-size:14px;display:grid;gap:3px}
+.sharebox{width:100%;margin-top:10px;font:13px "Share Tech Mono",monospace;background:rgba(255,255,255,.08);color:#fff;border:1px solid var(--line);border-radius:10px;padding:8px}
+.chal{background:linear-gradient(90deg,rgba(34,197,94,.25),rgba(34,211,238,.18));border:1px solid rgba(134,239,172,.5);border-radius:12px;padding:8px 14px;font-weight:700}
+.chal b{font-family:"Share Tech Mono",monospace;color:#86efac;font-size:17px}
+.qmbtn{background:linear-gradient(90deg,#22d3ee,#a78bfa);color:#0c0a1f;box-shadow:0 4px 0 #5b21b6}
 .combo{display:flex;align-items:center;gap:8px;margin-top:5px;font:13px Bungee,sans-serif;color:#ffcf3a;text-shadow:0 2px 0 rgba(0,0,0,.5)}
 .combo i{display:block;width:80px;height:6px;border-radius:3px;background:rgba(0,0,0,.5);overflow:hidden}
 .combo u{display:block;height:100%;background:linear-gradient(90deg,#ffcf3a,#ff2d55)}
@@ -352,6 +362,7 @@ kbd{display:inline-block;min-width:24px;padding:0 6px;border-radius:6px;backgrou
 
 <div id="menu" class="ov">
   <div class="panel wide mp2">
+    <div class="chal" id="chal" hidden></div>
     <header class="mhead">
       <div class="brand">Endless Horizon</div>
       <div class="mright">
@@ -416,8 +427,8 @@ kbd{display:inline-block;min-width:24px;padding:0 6px;border-radius:6px;backgrou
             <div class="badges" id="badges"></div>
           </div>
           <div class="tabp" id="tMP" hidden>
-            <p>Race your friends online. One player creates a room and shares the 5-letter code, the others join with it, and the host starts the race. Everyone drives the same road and sees each other on track; the best score wins. You race under your driver name.</p>
-            <div class="acts" style="margin-top:10px"><button class="btn ghost" id="bHost">Create room</button></div>
+            <p>Quick match puts you in a race with whoever else is looking, no code needed. Or create a private room, share the 5-letter code with friends and start when you are ready. Everyone drives the same road and sees each other on track; the best score wins. You race under your driver name.</p>
+            <div class="acts" style="margin-top:10px"><button class="btn qmbtn" id="bQuick">Quick match</button><button class="btn ghost" id="bHost">Create private room</button></div>
             <div class="mprow"><label for="mpCode">Room code</label><input id="mpCode" maxlength="5" autocomplete="off" placeholder="ABCDE" style="text-transform:uppercase"><button class="btn ghost" id="bJoin">Join</button></div>
             <div id="mpStatus" class="mpst" role="status"></div>
             <ul id="mpList" class="mplist"></ul>
@@ -462,7 +473,17 @@ kbd{display:inline-block;min-width:24px;padding:0 6px;border-radius:6px;backgrou
     <footer class="mfoot">
       <button class="btn" id="bStart">Start race</button>
       <div class="fmeta"><div class="best">Best score <b id="bestM">0</b></div><div class="tip"><b>Tip.</b> <span id="tip"></span></div></div>
+      <div class="flinks"><button class="linkb" id="bNews" type="button">What's new</button><a class="linkb" id="bugLink" target="_blank" rel="noopener">Report a bug</a></div>
     </footer>
+  </div>
+</div>
+
+<div id="news" class="ov" hidden>
+  <div class="panel">
+    <h2>What's new</h2>
+    <div id="newsList" class="newsl"></div>
+    <p class="dnote">Found a bug? <a id="bugLink2" target="_blank" rel="noopener">Report it here</a> and it gets checked in the daily update.</p>
+    <div class="acts"><button class="btn" id="bNewsClose">Back</button></div>
   </div>
 </div>
 
@@ -489,13 +510,25 @@ kbd{display:inline-block;min-width:24px;padding:0 6px;border-radius:6px;backgrou
       <div><b id="oNear">0</b><span>near misses</span></div>
     </div>
     <div id="mpRes" class="mpres" hidden></div>
-    <div class="acts"><button class="btn" id="bAgain">Race again</button><button class="btn ghost" id="bMenu">Garage</button></div>
+    <div class="acts"><button class="btn" id="bAgain">Race again</button><button class="btn ghost" id="bShare">Share</button><button class="btn ghost" id="bMenu">Garage</button></div>
+    <textarea id="shareBox" class="sharebox" rows="5" readonly hidden aria-label="Text to share"></textarea>
   </div>
 </div>
 
 <script>
 {
 const $=id=>document.getElementById(id);
+/* CHANGELOG-START (newest first; the daily maintenance task adds entries here) */
+const VERSION='1.10';
+const CHANGES=[
+ ['1.10','2026-12-14',['Quick match: jump into a race with other players, no code needed','Share your run, plus a Wordle-style result for the daily challenge','Challenge links: send a friend your score to beat','Report a bug link and this What\'s new panel','Automatic daily testing so bugs get caught and fixed']],
+ ['1.9','2026-12-06',['Turbo is now Turbo Rush: unstoppable, smashes traffic, refills nitro','Fixed HUD labels wrapping onto two lines']],
+ ['1.8','2026-12-04',['Unique driver names','Daily challenge and top racer leaderboards','Main screen fits laptop screens']],
+ ['1.7','2026-12-03',['Drift phonk and synthwave soundtrack','Six new cars','Perfect starts, backfire pops and slow-mo near misses']],
+ ['1.6','2026-12-02',['Daily challenge','Easy and Extreme modes','Online multiplayer rooms']]];
+/* CHANGELOG-END */
+const QS=new URLSearchParams(location.search),AUTO=QS.has('autopilot');
+const CH=(()=>{const b=parseInt(QS.get('beat')||'',10),by=(QS.get('by')||'').trim();return b>0&&b<5e6?{score:b,by:/^[A-Za-z0-9_ ]{3,16}$/.test(by)?by:'A friend'}:null})();
 const cv=$('c');const mainCtx=cv.getContext('2d');let ctx=mainCtx;
 let W=0,H=0,Kx=0,Ky=0,HZ=0,mirY=60,RAD=null,LOOK=0;
 const SEG=200,ROAD=2000,LANES=3,CAM_H=1000,DRAW=300,CP=1000,BL=2000,TH=2600,MX=15000;
@@ -840,6 +873,7 @@ function gameOver(title,why){
     $('oScore').textContent=fmt(S.score);$('oBest').textContent=fmt(best);$('oNew').hidden=!nb;
     $('oDist').textContent=dst((S.pos-P0)*.005);$('oPos').textContent='P'+S.bestPlace;$('oTop').textContent=Math.round(spd(S.top))+(cfg.units==='mph'?' mph':' km/h');
     $('oCp').textContent=S.cps;$('oRank').textContent=S.rank>0?'#'+S.rank+' on your leaderboard':'';$('oOv').textContent=S.overt;$('oNear').textContent=S.near;
+    $('shareBox').hidden=true;$('bShare').textContent='Share';$('bShare').hidden=!!MP.active;
     $('hud').hidden=true;$('touch').hidden=true;$('over').hidden=false;$('bAgain').focus({preventScroll:true});
   },1100);
 }
@@ -860,7 +894,7 @@ function update(dt){
   }
   const racing=!(play&&s.count>1.2);
   if(!racing){s.rpm=clamp(s.rpm+((K.nitro||K.brake||K.left||K.right?5200:1100)-s.rpm)*dt*6,900,8000);L=R=B=N=false}
-  if(demo){
+  if(demo||(play&&AUTO&&!K.left&&!K.right&&!K.brake)){
     let bl=s.aiLane,bd=-1;
     for(let l=0;l<3;l++){let d=1e9;for(const c of s.cars){const r=c.z-pz0;if(r>-200&&Math.abs(c.off-LANE[l])<.4)d=Math.min(d,r)}
       if(d>bd+(l===s.aiLane?0:SEG*4)){bd=d;bl=l}}
@@ -922,6 +956,7 @@ function update(dt){
   s.sky+=ps.curve*pct*dt*28;
   if(play&&racing){
     const m=mult();s.score+=s.speed*dt*.005*m;
+    if(CH&&!s.chBeat&&s.score>CH.score){s.chBeat=true;fireworks();toast('YOU BEAT '+CH.by.toUpperCase()+'\'S SCORE','#86efac')}
     const tb0=s.turbo;for(const k of['inv','shield','magnet','x2','flash','bump','ghost','freeze','turbo'])s[k]=Math.max(0,s[k]-dt);
     if(tb0>0&&s.turbo<=0){s.nitro=1;s.nFull=true;notify('Turbo rush over · nitro refilled','#fdba74',true);sfx.power()}
     s.comboT-=dt*(car.kind==='aura'?.5:1);if(s.comboT<=0)s.combo=0;
@@ -1550,43 +1585,63 @@ function mpHandle(msg,conn){
   if(!msg||typeof msg!=='object'||msg.from===MP.id)return;
   if(MP.host&&!MP.bc&&(msg.t==='st'||msg.t==='end'))for(const c of MP.conns)if(c!==conn&&c.open)try{c.send(msg)}catch(e){}
   const id=String(msg.from).slice(0,64);
+  if(msg.t==='hello'&&MP.host&&(MP.active||Object.keys(MP.players).length>=6)){mpReply(conn,{t:'busy',to:id});return}
   if(msg.t==='hello'&&MP.host){MP.players[id]={id,name:String(msg.name||'Player').slice(0,16),kind:VK[msg.kind]?msg.kind:'coupe',paint:hexOk(msg.paint)};if(conn)conn.pid=id;mpLobby()}
-  else if(msg.t==='lobby'&&!MP.host&&Array.isArray(msg.players)){MP.players={};for(const p of msg.players.slice(0,8))MP.players[String(p.id)]={id:String(p.id),name:String(p.name||'Player').slice(0,16),paint:hexOk(p.paint),host:!!p.host};mpRender()}
+  else if(msg.t==='busy'&&!MP.host&&msg.to===MP.id){if(MP.pending)MP.pending('busy')}
+  else if(msg.t==='qm'&&!MP.host){mpStatus('Quick match: '+(+msg.n|0)+' racers · starting in '+(+msg.in|0)+' s')}
+  else if(msg.t==='lobby'&&!MP.host&&Array.isArray(msg.players)){if(MP.pending)MP.pending('joined');MP.players={};for(const p of msg.players.slice(0,8))MP.players[String(p.id)]={id:String(p.id),name:String(p.name||'Player').slice(0,16),paint:hexOk(p.paint),host:!!p.host};mpRender()}
   else if(msg.t==='start'&&!MP.host){mpBegin(msg)}
   else if(msg.t==='st'&&MP.active){MP.remote[id]=Object.assign(MP.remote[id]||{},{d:+msg.d||0,x:+msg.x||0,v:+msg.v||0,k:VK[msg.k]?msg.k:'coupe',c:hexOk(msg.c),n:String(msg.n||'Player').slice(0,16),at:performance.now()})}
   else if(msg.t==='end'){MP.results[id]={name:String(msg.name||'Player').slice(0,16),score:+msg.score||0,dist:+msg.dist||0};mpResults()}
   else if(msg.t==='bye'){delete MP.players[id];delete MP.remote[id];if(MP.host)mpLobby();else mpRender()}
   else if(msg.t==='close'&&!MP.host){mpLeave(true);mpStatus('The host closed the room.')}
 }
-function mpLobby(){MP.players[MP.id]=Object.assign(mpMe(),{host:true});mpSend({t:'lobby',players:Object.values(MP.players)});mpRender()}
+function mpLobby(){MP.players[MP.id]=Object.assign(mpMe(),{host:true});mpSend({t:'lobby',players:Object.values(MP.players)});mpRender();if(MP.quick)mpQmCheck()}
 function mpRender(){
   const ul=$('mpList');if(!ul)return;ul.textContent='';
   for(const p of Object.values(MP.players)){const li=document.createElement('li'),dot=document.createElement('i');dot.style.background=hexOk(p.paint);li.append(dot,p.name+(p.host?' (host)':'')+(p.id===MP.id?' (you)':''));ul.append(li)}
-  const n=Object.keys(MP.players).length;$('bMPStart').hidden=!MP.host||n<2;$('bLeave').hidden=!MP.code;$('bHost').disabled=!!MP.code;$('bJoin').disabled=!!MP.code;
-  if(MP.host&&MP.code&&MP.id)mpStatus('Room code: '+MP.code+' · share it with friends'+(n<2?' · waiting for players…':' · '+n+' players ready'))}
-function mpHost(){
-  if(MP.code)return;mpMe();MP.host=true;MP.code=mpCodeGen();
-  if(mpLocal()){MP.id='h'+Math.random().toString(36).slice(2,8);MP.bc=new BroadcastChannel('eh-'+MP.code);MP.bc.onmessage=e=>mpHandle(e.data);mpLobby();return}
-  if(!window.RTCPeerConnection){MP.code='';MP.host=false;mpStatus('Multiplayer works on the website: aaravskillz-jpg.github.io/endless-horizon');return}
-  mpStatus('Creating room…');
-  mpLoad(()=>{try{MP.peer=new Peer('endless-horizon-'+MP.code.toLowerCase())}catch(e){mpStatus('Could not start multiplayer here.');mpLeave(true);return}
-    MP.peer.on('open',id=>{MP.id=id;mpLobby()});
-    MP.peer.on('connection',c=>{if(MP.conns.length>=5){c.on('open',()=>c.close());return}MP.conns.push(c);c.on('data',d=>mpHandle(d,c));
+  const n=Object.keys(MP.players).length;$('bMPStart').hidden=!MP.host||n<2;$('bLeave').hidden=!MP.code;$('bHost').disabled=!!MP.code;$('bJoin').disabled=!!MP.code;if($('bQuick'))$('bQuick').disabled=!!MP.code;$('bMPStart').hidden=$('bMPStart').hidden||!!MP.quick;
+  if(MP.host&&MP.code&&MP.id&&!MP.quick)mpStatus('Room code: '+MP.code+' · share it with friends'+(n<2?' · waiting for players…':' · '+n+' players ready'))}
+const mpRid=()=>Math.random().toString(36).slice(2,8);
+function mpOK(){if(!mpLocal()&&!window.RTCPeerConnection){mpStatus('Multiplayer works on the website: aaravskillz-jpg.github.io/endless-horizon');return false}return true}
+function mpReply(conn,msg){msg.from=MP.id;if(MP.bc){MP.bc.postMessage(msg);return}try{conn&&conn.send(msg)}catch(e){}}
+function mpHostCode(code){return new Promise(res=>{mpMe();MP.host=true;MP.code=code;
+  if(mpLocal()){MP.id='h'+mpRid();MP.bc=new BroadcastChannel('eh-'+code);MP.bc.onmessage=e=>mpHandle(e.data);mpLobby();return res(true)}
+  mpLoad(()=>{try{MP.peer=new Peer('endless-horizon-'+code.toLowerCase())}catch(e){mpLeave(true);return res(false)}
+    MP.peer.on('open',id=>{MP.id=id;mpLobby();res(true)});
+    MP.peer.on('connection',c=>{if(MP.conns.length>=7){c.on('open',()=>c.close());return}MP.conns.push(c);c.on('data',d=>mpHandle(d,c));
       c.on('close',()=>{MP.conns=MP.conns.filter(x=>x!==c);if(c.pid){delete MP.players[c.pid];delete MP.remote[c.pid];mpLobby()}})});
-    MP.peer.on('error',e=>{if(e.type==='unavailable-id'){mpLeave(true);mpStatus('That room code was taken. Press Create room again.')}else mpStatus('Connection problem ('+e.type+'). Try again, and make sure you are on the website version: aaravskillz-jpg.github.io/endless-horizon')})})}
-function mpJoin(){
-  if(MP.code)return;const code=$('mpCode').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length!==5){mpStatus('Enter the 5-letter room code.');return}
-  mpMe();MP.host=false;MP.code=code;
-  if(mpLocal()){MP.id='g'+Math.random().toString(36).slice(2,8);MP.bc=new BroadcastChannel('eh-'+code);MP.bc.onmessage=e=>mpHandle(e.data);mpSend(Object.assign({t:'hello'},mpMe()));mpStatus('Joined room '+code+'. Waiting for the host to start…');mpRender();return}
-  if(!window.RTCPeerConnection){MP.code='';mpStatus('Multiplayer works on the website: aaravskillz-jpg.github.io/endless-horizon');return}
-  mpStatus('Connecting…');
-  mpLoad(()=>{try{MP.peer=new Peer()}catch(e){mpStatus('Could not start multiplayer here.');mpLeave(true);return}
+    MP.peer.on('error',e=>{if(e.type==='unavailable-id'){mpLeave(true);res(false)}else mpStatus('Connection problem ('+e.type+'). Try again, and make sure you are on the website version: aaravskillz-jpg.github.io/endless-horizon')})})})}
+function mpJoinCode(code){return new Promise(res=>{let done=false,to=0;
+  const fin=r=>{if(done)return;done=true;MP.pending=null;clearTimeout(to);if(r!=='joined')mpLeave(true);res(r)};
+  mpMe();MP.host=false;MP.code=code;MP.pending=fin;to=setTimeout(()=>fin('none'),mpLocal()?700:9000);
+  if(mpLocal()){MP.id='g'+mpRid();MP.bc=new BroadcastChannel('eh-'+code);MP.bc.onmessage=e=>mpHandle(e.data);mpSend(Object.assign({t:'hello'},mpMe()));return}
+  mpLoad(()=>{try{MP.peer=new Peer()}catch(e){return fin('err')}
     MP.peer.on('open',id=>{MP.id=id;const c=MP.peer.connect('endless-horizon-'+code.toLowerCase(),{reliable:true});MP.conns=[c];
-      c.on('open',()=>{mpSend(Object.assign({t:'hello'},mpMe()));mpStatus('Joined room '+code+'. Waiting for the host to start…');mpRender()});
-      c.on('data',d=>mpHandle(d,c));c.on('close',()=>{if(MP.code){mpLeave(true);mpStatus('Disconnected from the room.')}})});
-    MP.peer.on('error',e=>{mpLeave(true);mpStatus(e.type==='peer-unavailable'?'No room with that code. Check it and try again.':'Connection problem ('+e.type+'). Try again, and make sure you are on the website version: aaravskillz-jpg.github.io/endless-horizon')})})}
-function mpLeave(quiet){if(!quiet&&MP.code)mpSend({t:MP.host?'close':'bye'});try{MP.peer&&MP.peer.destroy()}catch(e){}try{MP.bc&&MP.bc.close()}catch(e){}
-  Object.assign(MP,{peer:null,conns:[],host:false,code:'',players:{},remote:{},bc:null,active:false,results:{}});mpRender();if(!quiet)mpStatus('')}
+      c.on('open',()=>mpSend(Object.assign({t:'hello'},mpMe())));c.on('data',d=>mpHandle(d,c));
+      c.on('close',()=>{if(done&&MP.code&&!MP.host){mpLeave(true);mpStatus('Disconnected from the room.')}})});
+    MP.peer.on('error',e=>{if(!done)fin(e.type==='peer-unavailable'?'none':'err');else{mpLeave(true);mpStatus('Connection lost ('+e.type+').')}})})})}
+const JOIN_MSG={busy:'That room is racing or full right now. Try again in a minute.',none:'No room with that code. Check it and try again.',err:'Connection problem. Make sure you are on the website version: aaravskillz-jpg.github.io/endless-horizon'};
+async function mpHost(){if(MP.code||!mpOK())return;mpStatus('Creating room…');for(let i=0;i<3;i++)if(await mpHostCode(mpCodeGen()))return;mpStatus('Could not create a room. Try again.')}
+async function mpJoin(){if(MP.code||!mpOK())return;const code=$('mpCode').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length!==5){mpStatus('Enter the 5-letter room code.');return}
+  mpStatus('Connecting…');const r=await mpJoinCode(code);if(r==='joined'){mpStatus('Joined room '+code+'. Waiting for the host to start…');mpRender()}else mpStatus(JOIN_MSG[r])}
+const QM_ROOMS=['QUIK1','QUIK2','QUIK3','QUIK4','QUIK5','QUIK6'];
+async function mpQuick(){if(MP.code||!mpOK())return;$('bQuick').disabled=true;mpStatus('Looking for a race…');
+  try{for(const code of QM_ROOMS){const r=await mpJoinCode(code);
+      if(r==='joined'){MP.quick=true;mpStatus('Match found! The race starts when the countdown ends.');mpRender();return}
+      if(r==='none'){if(await mpHostCode(code)){MP.quick=true;mpLobby();return}const r2=await mpJoinCode(code);if(r2==='joined'){MP.quick=true;mpStatus('Match found! The race starts when the countdown ends.');mpRender();return}}
+      if(r==='err'){mpStatus(JOIN_MSG.err);return}}
+    mpStatus('Every quick match is busy right now. Try again in a minute, or create a private room.')}
+  finally{$('bQuick').disabled=!!MP.code}}
+function mpQmCheck(){if(!MP.host||!MP.quick||MP.active)return mpQmStop();const n=Object.keys(MP.players).length;
+  if(n<2){mpQmStop();mpStatus('Quick match: waiting for other racers… (you will be matched with the next player)');return}
+  if(n>=6){mpQmStop();mpStartRace();return}
+  if(!MP.qmT){MP.qmLeft=12;MP.qmT=setInterval(()=>{MP.qmLeft--;const k=Object.keys(MP.players).length;
+    if(k<2||MP.active){mpQmStop();mpQmCheck();return}
+    mpSend({t:'qm',in:MP.qmLeft,n:k});mpStatus('Quick match: '+k+' racers · starting in '+MP.qmLeft+' s');if(MP.qmLeft<=0){mpQmStop();mpStartRace()}},1000)}}
+function mpQmStop(){clearInterval(MP.qmT);MP.qmT=0}
+function mpLeave(quiet){mpQmStop();if(MP.pending){const f=MP.pending;MP.pending=null;setTimeout(()=>f('err'),0)}if(!quiet&&MP.code)mpSend({t:MP.host?'close':'bye'});try{MP.peer&&MP.peer.destroy()}catch(e){}try{MP.bc&&MP.bc.close()}catch(e){}
+  Object.assign(MP,{peer:null,conns:[],host:false,code:'',players:{},remote:{},bc:null,active:false,results:{},quick:false});mpRender();if(!quiet)mpStatus('')}
 function mpBegin(o){MP.results={};MP.remote={};const region=clamp(+o.region|0,0,BIOMES.length-1),diff=DIFF[o.diff]&&o.diff!=='daily'?o.diff:'normal';
   startRace({mp:true,seed:(+o.seed|0)||1,region,diff});if(best<CAR().un){cfg.car=0;startRace({mp:true,seed:(+o.seed|0)||1,region,diff})}}
 function mpStartRace(){if(!MP.host)return;const o={t:'start',seed:(Date.now()%2147483000)+1,region:ST.regions.includes(+cfg.region)?+cfg.region:0,diff:cfg.diff};mpSend(o);mpBegin(o)}
@@ -1602,7 +1657,7 @@ function mpResults(){const el=$('mpRes');if(!el)return;if(!MP.active&&!Object.ke
   for(const[id,r]of Object.entries(MP.results))if(!rows.find(x=>x.id===id))rows.push(Object.assign({id},r));
   rows.sort((a,b)=>b.score-a.score);const ul=document.createElement('ul');ul.className='mplist';
   rows.forEach((r,i)=>{const li=document.createElement('li');li.textContent=(r.score<0?'… ':(i+1)+'. ')+r.name+(r.id===MP.id?' (you)':'')+(r.score<0?' · still racing':' · '+fmt(r.score)+' · '+r.dist.toFixed(2)+' km');ul.append(li)});el.append(ul)}
-$('bHost').onclick=mpHost;$('bJoin').onclick=mpJoin;$('bLeave').onclick=()=>mpLeave(false);$('bMPStart').onclick=mpStartRace;
+$('bHost').onclick=mpHost;$('bQuick').onclick=mpQuick;$('bJoin').onclick=mpJoin;$('bLeave').onclick=()=>mpLeave(false);$('bMPStart').onclick=mpStartRace;
 addEventListener('pagehide',()=>{if(MP.code)mpLeave(false)});
 let LAST={};
 function startRace(o){
@@ -1611,12 +1666,29 @@ function startRace(o){
   for(const id of['menu','over','pause'])$(id).hidden=true;
   $('hud').hidden=false;$('touch').hidden=!coarse;requestAnimationFrame(resize);$('tshift').hidden=cfg.trans!=='manual';$('nkey').textContent=coarse?'':'(Space)';
 }
-function toMenu(){sirenOn(false);musStop();$('feed').textContent='';if(MP.active){MP.active=false}newGame('demo');paused=false;for(const id of['over','pause','hud','touch','lights'])$(id).hidden=true;$('menu').hidden=false;$('bestM').textContent=fmt(best);$('tip').textContent=TIPS[Math.random()*TIPS.length|0];panelUI();garageUI();$('bStart').focus({preventScroll:true});$('menu').scrollTop=0}
+function toMenu(){if(CH){const c=$('chal');c.hidden=false;c.textContent='';const b=document.createElement('b');b.textContent=fmt(CH.score);c.append(CH.by+' challenged you: beat ',b,' in endless mode')}sirenOn(false);musStop();$('feed').textContent='';if(MP.active){MP.active=false}newGame('demo');paused=false;for(const id of['over','pause','hud','touch','lights'])$(id).hidden=true;$('menu').hidden=false;$('bestM').textContent=fmt(best);$('tip').textContent=TIPS[Math.random()*TIPS.length|0];panelUI();garageUI();$('bStart').focus({preventScroll:true});$('menu').scrollTop=0}
 function setPause(p){if(mode!=='play')return;paused=p;$('pause').hidden=!p;if(p)musStop();else musStart();if(p){$('bResume').focus();if(engG)engG.gain.value=0;sirenOn(false)}else if(S.chase)sirenOn(true)}
 function setMute(m){muted=m;try{localStorage.setItem('eh_mute',m?'1':'0')}catch(e){}if(master)master.gain.value=m?0:.5;$('bMute').textContent=m?'MUTE':'SND'}
 $('bStart').onclick=()=>startRace({});$('bRestart').onclick=()=>{if(MP.active)return;startRace(LAST)};
-$('bAgain').onclick=()=>{if(MP.active){MP.active=false;toMenu();openTab('tMP')}else startRace(LAST)};
+$('bAgain').onclick=()=>{if(MP.active){MP.active=false;toMenu();openTab('tMP');if(MP.host)mpLobby()}else startRace(LAST)};
 $('bDaily').onclick=()=>{const d=dayInfo();startRace({daily:true,seed:d.seed,region:d.region,mods:d.mods.map(m=>m[0]),km:d.km,key:d.key,n:d.n})};
+const GAME_URL='https://aaravskillz-jpg.github.io/endless-horizon/';
+function shareText(){const km=runKm();
+  if(S.daily){const f=clamp(km/GO.km,0,1),n=Math.round(f*10);
+    return 'Endless Horizon Daily '+GO.key+'\n'+(S.dClear?'✅':'❌')+' '+km.toFixed(2)+' / '+GO.km+' km\n'+'🟩'.repeat(n)+'⬛'.repeat(10-n)+'\n'+(GO.mods||[]).map(k=>(DMODS.find(m=>m[0]===k)||['',k])[1]).join(' + ')+'\n'+GAME_URL}
+  return 'I scored '+fmt(S.score)+' in Endless Horizon ('+km.toFixed(2)+' km in '+CAR().name+'). Can you beat me?\n'+GAME_URL+'?beat='+Math.floor(S.score)+'&by='+encodeURIComponent(cfg.pname)}
+async function doShare(){const t=shareText(),b=$('bShare');
+  try{if(navigator.share&&coarse){await navigator.share({text:t});return}}catch(e){if(e&&e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(t);b.textContent='Copied!';setTimeout(()=>b.textContent='Share',1600);return}catch(e){}
+  const box=$('shareBox');box.hidden=false;box.value=t;box.focus();box.select();b.textContent='Copy the text below'}
+$('bShare').onclick=doShare;
+function bugURL(){const body='**What happened?**\n\n\n**What did you expect?**\n\n\n**Steps to make it happen again**\n1. \n\n---\nGame version: '+VERSION+'\nScreen: '+innerWidth+'x'+innerHeight+(coarse?' (touch)':'')+'\nBrowser: '+navigator.userAgent;
+  return 'https://github.com/aaravskillz-jpg/endless-horizon/issues/new?labels=bug&title='+encodeURIComponent('Bug: ')+'&body='+encodeURIComponent(body)}
+for(const id of['bugLink','bugLink2'])$(id).href=bugURL();
+$('bNews').textContent='v'+VERSION+' · What\'s new';
+$('bNews').onclick=()=>{const L=$('newsList');L.textContent='';for(const[v,d,items]of CHANGES){const h=document.createElement('h3');h.textContent='Version '+v+' · '+d;const ul=document.createElement('ul');for(const it of items){const li=document.createElement('li');li.textContent=it;ul.append(li)}L.append(h,ul)}
+  $('menu').hidden=true;$('news').hidden=false;$('bNewsClose').focus()};
+$('bNewsClose').onclick=()=>{$('news').hidden=true;$('menu').hidden=false};
 function openTab(t){document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x.dataset.t===t));document.querySelectorAll('.tabp').forEach(p=>p.hidden=p.id!==t);if(t==='tRec')lbShow();const tw=document.querySelector('.tabwrap');if(tw)tw.scrollTop=0}
 $('bMenu').onclick=toMenu;$('bQuit').onclick=toMenu;$('bResume').onclick=()=>setPause(false);
 $('bPause').onclick=()=>setPause(!paused);$('bCam').onclick=()=>cycleCam();
@@ -1645,6 +1717,8 @@ setMute(muted);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawPreview);
 
 window.claude?.hot?.snapshot?.(()=>({best,cfg}));
+if(QS.has('debug'))window.__eh={get S(){return S},get mode(){return mode},get cfg(){return cfg},get ST(){return ST},get MP(){return MP},CARS,BIOMES,VERSION,
+  gameOver:(t,w)=>gameOver(t||'WRECKED',w||'test'),give:t=>collect({t}),startRace:o=>startRace(o||{}),toMenu:()=>toMenu()};
 const start=d=>{if(d&&d.best>best)best=d.best;if(d&&d.cfg)Object.assign(cfg,d.cfg);toMenu();if(location.hash==='#leaderboard')openTab('tRec');if(location.hash==='#multiplayer')openTab('tMP');requestAnimationFrame(t=>{last=t;loop(t)})};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }

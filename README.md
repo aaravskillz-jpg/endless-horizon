@@ -38,7 +38,8 @@ Start 8th of 8, pass the rivals, beat the clock to every checkpoint and keep you
 - **Game feel:** cinematic camera swoop at the start, a perfect-start launch (tap nitro right on GO), backfire pops, nitro punch, near-miss slow-mo and a combo meter.
 - **Daily challenge:** a new, very hard challenge each day: the same road and rules for everyone, two random modifiers (Glass cannon, Rush hour, Most wanted and more), a distance goal and a streak counter.
 - **Five difficulties:** Easy, Chill, Normal, Insane and Extreme.
-- **Online multiplayer:** create a room, share the 5-letter code and race friends on the same road (up to 6 players).
+- **Online multiplayer:** Quick match with other players, or a private room with a 5-letter code for friends (up to 6 players).
+- **Sharing:** share your run or a Wordle-style daily result, and send challenge links with your score to beat.
 - **Missions and speed traps:** a new mission every checkpoint (+5 s when done), and speed cameras on the green gantries.
 - **Read the road:** corner warnings, a radar showing what's ahead, and a longer view distance. Notifications stay in a small side feed, out of the way.
 - **10 power-ups:** nitro, shield, magnet, double score, repair, extra time, ghost (drive through cars), time freeze, EMP blast (clears traffic and police) and turbo rush (6 seconds unstoppable: smash through traffic with no damage, then nitro refills). Near-miss combos fill your nitro.
@@ -62,9 +63,21 @@ Start 8th of 8, pass the rivals, beat the clock to every checkpoint and keep you
 
 On phones, use the on-screen buttons.
 
+## Testing
+
+```bash
+./build.sh && node tests/smoke.cjs
+```
+
+This runs the automated checks: menus, laptop and phone layouts, all cameras, self-driving runs on each difficulty, the daily challenge, every car and power-up, multiplayer rooms, Quick match and the online leaderboard (against a fake local database). Add `--quick` for a shorter run.
+
+## Bug reports
+
+Players can press **Report a bug** in the game, which opens a GitHub issue. Issues labelled `bug` get picked up by the daily update.
+
 ## Publishing
 
-See [PUBLISHING.md](PUBLISHING.md) for sharing the link, installing the game as an app, and uploading it to itch.io and other sites.
+See [PUBLISHING.md](PUBLISHING.md) and the growth plan in [PROMO.md](PROMO.md) for sharing the link, installing the game as an app, and uploading it to itch.io and other sites.
 
 ## Run it
 

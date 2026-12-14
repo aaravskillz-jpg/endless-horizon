@@ -1,0 +1,17 @@
+# Changelog
+
+The same list appears in the game under **What's new**. It's kept in `src/game.html` between `CHANGELOG-START` and `CHANGELOG-END`.
+
+## 1.10 · 2026-12-14
+- Quick match: jump into a race with other players, no code needed
+- Share your run, plus a Wordle-style result for the daily challenge
+- Challenge links: send a friend your score to beat
+- Report a bug link and a What's new panel
+- Automatic test suite (`node tests/smoke.cjs`) and daily maintenance
+
+## 1.9 · 2026-12-06
+- Turbo is now Turbo Rush: unstoppable, smashes traffic, refills nitro
+- Fixed HUD labels wrapping onto two lines
+
+## 1.8 · 2026-12-04
+- Unique driver names; daily challenge and top racer leaderboards; main screen fits laptops
