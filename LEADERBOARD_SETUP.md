@@ -55,11 +55,16 @@ create or replace view endless_best as
   order by s.player_id, s.score desc;
 
 grant select on daily_best, endless_best to anon;
+
+-- Newer Supabase projects do not grant table access automatically.
+grant select, insert on public.players to anon;
+grant select, insert on public.scores to anon;
+grant usage on all sequences in schema public to anon;
 ```
 
 4. Go to **Project Settings → API** (or **Connect**) and copy two values:
    - **Project URL**, which looks like `https://abcdefgh.supabase.co`
-   - the **anon / public** key, a long text starting with `eyJ...`
+   - the **publishable** key (`sb_publishable_...`), or on older projects the **anon / public** key (`eyJ...`). Both work
 
    The anon key is designed to be public, because it ships inside every web game that uses Supabase. **Never** share the `service_role` key.
 
@@ -68,7 +73,7 @@ grant select on daily_best, endless_best to anon;
 In `src/game.html`, find this line:
 
 ```js
-const LB={url:'',key:''};
+const LB={url:'',key:''};   // already filled in for this project
 ```
 
 Put your two values in, then run `./build.sh` and push. (Or just send the two values to Claude and it will do it.)

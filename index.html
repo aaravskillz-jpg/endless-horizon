@@ -654,9 +654,10 @@ function genName(){const A=['Turbo','Neon','Nitro','Drift','Sigma','Aura','Midni
 if(!cfg.pid)cfg.pid=uuid();if(!cfg.pname||!NAME_RE.test(cfg.pname))cfg.pname=cfg.mpName&&NAME_RE.test(cfg.mpName)?cfg.mpName:genName();saveCfg();
 
 /* ---------- online leaderboard (Supabase). Fill in url and key to switch it on. ---------- */
-const LB={url:'',key:''};
+const LB={url:'https://zgjvdmqlauualzgluhgr.supabase.co',key:'sb_publishable_BQ_hpBS5p2ofiiDxnTXbJQ_DPPXr1bE'};
 const lbOn=()=>!!(LB.url&&LB.key)&&/^https?:$/.test(location.protocol);
-const lbH=x=>Object.assign({apikey:LB.key,Authorization:'Bearer '+LB.key},x||{});
+// New Supabase keys (sb_publishable_...) go in the apikey header only; legacy anon keys (eyJ...) also go in Authorization.
+const lbH=x=>Object.assign(/^sb_/.test(LB.key)?{apikey:LB.key}:{apikey:LB.key,Authorization:'Bearer '+LB.key},x||{});
 async function lbRegister(id,name){try{const r=await fetch(LB.url+'/rest/v1/players',{method:'POST',headers:lbH({'Content-Type':'application/json',Prefer:'return=minimal'}),body:JSON.stringify({id,name})});
   if(r.ok)return'ok';if(r.status===409)return'taken';return'err'}catch(e){return'err'}}
 async function lbEnsure(){if(cfg.preg===cfg.pname)return true;

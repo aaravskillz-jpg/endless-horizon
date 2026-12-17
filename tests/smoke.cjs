@@ -14,8 +14,10 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 // ---------- local servers: the game, and a fake Supabase REST API ----------
 function serveGame(lbUrl) {
-  const withLB = lbUrl ? INDEX.replace("const LB={url:'',key:''};", `const LB={url:'${lbUrl}',key:'testkey'};`) : INDEX;
-  if (lbUrl && withLB === INDEX) throw new Error('could not find the LB config line in index.html');
+  // Point the online leaderboard at the fake database, or switch it off, so tests never touch the real one.
+  const LB_RE = /const LB=\{url:'[^']*',key:'[^']*'\};/;
+  if (!LB_RE.test(INDEX)) throw new Error('could not find the LB config line in index.html');
+  const withLB = INDEX.replace(LB_RE, lbUrl ? `const LB={url:'${lbUrl}',key:'sb_publishable_test'};` : "const LB={url:'',key:''};");
   return listen((req, res) => {
     const u = req.url.split('?')[0];
     if (u === '/' || u === '/index.html') { res.writeHead(200, { 'Content-Type': 'text/html' }); res.end(withLB); return; }
@@ -33,7 +35,8 @@ function fakeSupabase() {
     const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'apikey, authorization, content-type, prefer', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS' };
     const send = (code, body) => { res.writeHead(code, Object.assign({ 'Content-Type': 'application/json' }, cors)); res.end(body === undefined ? '' : JSON.stringify(body)); };
     if (req.method === 'OPTIONS') return send(204);
-    if (req.headers.apikey !== 'testkey' || req.headers.authorization !== 'Bearer testkey') return send(401, { message: 'bad key' });
+    // publishable keys must arrive in the apikey header only (a non-JWT Bearer token is rejected by Supabase)
+    if (req.headers.apikey !== 'sb_publishable_test' || req.headers.authorization) return send(401, { message: 'bad key' });
     const u = new URL(req.url, 'http://x');
     if (req.method === 'POST') {
       let b = ''; req.on('data', d => b += d); req.on('end', () => {
