@@ -2,6 +2,10 @@
 
 The same list appears in the game under **What's new**. It's kept in `src/game.html` between `CHANGELOG-START` and `CHANGELOG-END`.
 
+## 1.11 · 2026-12-17
+- The global leaderboard is live: daily challenge and top racer boards for every driver
+- Driver names are reserved worldwide
+
 ## 1.10 · 2026-12-14
 - Quick match: jump into a race with other players, no code needed
 - Share your run, plus a Wordle-style result for the daily challenge
