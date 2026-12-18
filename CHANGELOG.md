@@ -2,6 +2,14 @@
 
 The same list appears in the game under **What's new**. It's kept in `src/game.html` between `CHANGELOG-START` and `CHANGELOG-END`.
 
+## 1.14 · 2026-12-18
+- Smoother on phones and iPads: automatic graphics quality, plus a Graphics setting (Auto, Quality, Performance)
+- Four new maps: Jungle Falls, Harbor Docks, Windmill Fields and Cyber Grid
+- Four new cars: NPC Sedan, Brainrot Buggy, Main Character and Rizz Rocket
+- More physics: air time over crests, crosswinds, aquaplaning puddles, crashes that knock cars sideways
+- Leaderboard: today, this week and all time, plus your own rank even outside the top 50
+- Pick your driver name before the daily challenge and online races
+
 ## 1.13 · 2026-12-18
 - Fixed a rare freeze after a long lag spike (the road ahead is now always built before the car moves)
 - Top high scores board with names and difficulty, beside the daily challenge; filter by difficulty on the Leaderboard tab

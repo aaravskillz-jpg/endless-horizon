@@ -2,11 +2,11 @@
 
 An endless time-attack racing game that runs in any web browser. There's nothing to install: open `index.html` or play the GitHub Pages link.
 
-Start 8th of 8, pass the rivals, beat the clock to every checkpoint and keep your car in one piece. The road never ends. Every 2 km you enter a new region: Sunset Coast, Pine Ridge (rain and tunnels), Neon City (night, underpasses), Frost Pass (snow), Red Canyon (cacti and mesas), Sakura Hills (blossom and petals), Volcano Ridge (lava and embers) and Aurora Tundra (northern lights). Then the cycle starts again.
+Start 8th of 8, pass the rivals, beat the clock to every checkpoint and keep your car in one piece. The road never ends. Every 2 km you enter a new region: Sunset Coast, Pine Ridge (rain and tunnels), Neon City (night, underpasses), Frost Pass (snow), Red Canyon (cacti and mesas), Sakura Hills (blossom and petals), Volcano Ridge (lava and embers), Aurora Tundra (northern lights), Jungle Falls (rain, waterfalls and puddles), Harbor Docks (containers and cranes), Windmill Fields (crosswinds) and Cyber Grid (neon night). Then the cycle starts again.
 
 ## Features
 
-- **18 cars, each with a perk.** Some unlock as your best score rises:
+- **22 cars, each with a perk.** Some unlock as your best score rises:
   - Vela GT (balanced)
   - Kei-Pop (tiny micro truck that fits through gaps)
   - Roadster 89 (nitro lasts longer)
@@ -25,8 +25,12 @@ Start 8th of 8, pass the rivals, beat the clock to every checkpoint and keep you
   - Golden Boot (coins worth triple, built-in mini magnet)
   - Sigma Grindset (+20% score on everything)
   - Jupiter 2011 (low gravity: hills never slow you)
+  - NPC Sedan (background character: police never chase you)
+  - Brainrot Buggy (a random power-up every 25 seconds)
+  - Main Character (plot armour: first crash each run does no damage)
+  - Rizz Rocket (nitro 30% stronger and faster)
 - **Three cameras and adjustable field of view:** chase, far chase and cockpit. Choose Narrow, Normal, Wide or Ultra FOV (or press [ and ]), turn speed FOV on or off, and the camera looks into corners.
-- **Car physics:** momentum and tyre grip, sliding when you corner too fast, less grip in rain, snow and sand, slowing uphill and speeding up downhill, slipstream behind other cars, body roll and brake dive, and brake-and-steer drifting for points.
+- **Car physics:** momentum and tyre grip, sliding when you corner too fast, less grip in rain, snow and sand, slowing uphill and speeding up downhill, slipstream behind other cars, body roll and brake dive, brake-and-steer drifting for points, air time over sharp crests, crosswind gusts in open country, aquaplaning on rain puddles, and crashes that knock other cars sideways.
 - **6-speed gearbox:** automatic or manual, with a working tachometer.
 - **Car damage:** smoke and fire as the car takes hits.
 - **Seven rival racers:** live position, name tags and overtaking bonuses.
@@ -43,6 +47,7 @@ Start 8th of 8, pass the rivals, beat the clock to every checkpoint and keep you
 - **Missions and speed traps:** a new mission every checkpoint (+5 s when done), and speed cameras on the green gantries.
 - **Read the road:** corner warnings, a radar showing what's ahead, and a longer view distance. Notifications stay in a small side feed, out of the way.
 - **10 power-ups:** nitro, shield, magnet, double score, repair, extra time, ghost (drive through cars), time freeze, EMP blast (clears traffic and police) and turbo rush (6 seconds unstoppable: smash through traffic with no damage, then nitro refills). Near-miss combos fill your nitro.
+- **Runs smoothly on phones and iPads:** graphics quality adjusts automatically to keep the frame rate up. You can also pick Quality or Performance under Graphics.
 - **Difficulty modes:** Chill, Normal and Insane. Unlock new start regions by reaching them.
 - **Records and badges:** career stats, your top 5 runs and 12 badges to earn, all saved in your browser.
 - **Keyboard and touch controls:** works on phones and tablets.

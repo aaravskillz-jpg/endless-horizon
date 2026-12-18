@@ -33,7 +33,7 @@ function fakeSupabase() {
   scores.push({ player_id: 'seed-2', mode: 'endless', day: null, score: 30000, km: 6.1, car: 'Kestrel R', diff: 'extreme', cleared: false });
   scores.push({ player_id: 'seed-1', mode: 'endless', day: null, score: 12000, km: 3.0, car: 'Vela GT', diff: 'easy', cleared: false });
   const srv = listen((req, res) => {
-    const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'apikey, authorization, content-type, prefer', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS' };
+    const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'apikey, authorization, content-type, prefer', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Expose-Headers': 'Content-Range' };
     const send = (code, body) => { res.writeHead(code, Object.assign({ 'Content-Type': 'application/json' }, cors)); res.end(body === undefined ? '' : JSON.stringify(body)); };
     if (req.method === 'OPTIONS') return send(204);
     // publishable keys must arrive in the apikey header only (a non-JWT Bearer token is rejected by Supabase)
@@ -58,16 +58,19 @@ function fakeSupabase() {
     }
     if (view === 'endless_best') {
       for (const s of scores) if (s.mode === 'endless') { const b = best[s.player_id]; if (!b || s.score > b.score) best[s.player_id] = s; }
-      return send(200, Object.values(best).sort((a, b) => b.score - a.score).map(s => ({ name: players[s.player_id], score: s.score, km: s.km, car: s.car, diff: s.diff })));
+      const gt = +((u.searchParams.get('score') || 'gt.-1').replace('gt.', '')), lim = +(u.searchParams.get('limit') || 1e9);
+      const all = Object.values(best).filter(s => s.score > gt).sort((a, b) => b.score - a.score);
+      if (req.headers.prefer === 'count=exact') res.setHeader('Content-Range', '0-0/' + all.length);
+      return send(200, all.slice(0, lim).map(s => ({ name: players[s.player_id], score: s.score, km: s.km, car: s.car, diff: s.diff })));
     }
     if (view === 'scores') { // filtered scores with embedded driver name, like PostgREST select=...,players(name)
-      const mode = (u.searchParams.get('mode') || '').replace('eq.', ''), diff = (u.searchParams.get('diff') || '').replace('eq.', '');
-      const rows = scores.filter(s => (!mode || s.mode === mode) && (!diff || s.diff === diff)).sort((a, b) => b.score - a.score);
+      const mode = (u.searchParams.get('mode') || '').replace('eq.', ''), diff = (u.searchParams.get('diff') || '').replace('eq.', ''), pid = (u.searchParams.get('player_id') || '').replace('eq.', '');
+      const rows = scores.filter(s => (!mode || s.mode === mode) && (!diff || s.diff === diff) && (!pid || s.player_id === pid)).sort((a, b) => b.score - a.score);
       return send(200, rows.map(s => ({ score: s.score, km: s.km, car: s.car, diff: s.diff, players: { name: players[s.player_id] } })));
     }
     send(404, {});
   });
-  srv.posted = []; return srv;
+  srv.posted = []; srv.scores = scores; srv.players = players; return srv;
 }
 function listen(handler) { const s = http.createServer(handler); s.listen(0, '127.0.0.1'); return s; }
 const urlOf = s => 'http://127.0.0.1:' + s.address().port;
@@ -139,7 +142,12 @@ async function quitToMenu(p) { await p.click('#bPause'); await p.click('#bQuit')
 
   await test('daily challenge starts and tracks progress', async () => {
     const p = await page(); await p.goto(gameURL('&autopilot=1')); await sleep(800);
-    await p.click('#bDaily'); await sleep(8000); await alive(p);
+    await p.click('#bDaily'); await sleep(400);
+    ok(await p.isVisible('#nameGate'), 'daily started without asking for a driver name');
+    await p.fill('#gateIn', 'x'); await p.click('#gateGo'); await sleep(300);
+    ok(await p.isVisible('#nameGate') && /3 to 16/.test(await p.textContent('#gateMsg')), 'bad name accepted');
+    await p.fill('#gateIn', 'Gate Tester'); await p.click('#gateGo'); await sleep(8000); await alive(p);
+    ok((await p.textContent('#pName')) === 'Gate Tester', 'gate name not saved');
     ok(await eh(p, () => window.__eh.S.daily), 'not in daily mode');
     ok(/Daily: \d/.test(await p.textContent('#dailyHud')), 'daily progress not shown'); noErrors(p); await p.close();
   });
@@ -195,6 +203,7 @@ async function quitToMenu(p) { await p.click('#bPause'); await p.click('#bQuit')
     const ctx = await browser.newContext({ viewport: { width: 1100, height: 680 } });
     const A = await page({}, ctx), B = await page({}, ctx);
     await A.goto(base); await B.goto(base); await sleep(900);
+    for (const P of [A, B]) await P.evaluate(() => { window.__eh.cfg.nameOK = true; });
     await A.click('.tabs button[data-t=tMP]'); await A.click('#bHost'); await sleep(400);
     const code = ((await A.textContent('#mpStatus')).match(/Room code: (\w{5})/) || [])[1]; ok(code, 'no room code');
     await B.click('.tabs button[data-t=tMP]'); await B.fill('#mpCode', code); await B.click('#bJoin'); await sleep(1000);
@@ -223,7 +232,9 @@ async function quitToMenu(p) { await p.click('#bPause'); await p.click('#bQuit')
     const ctx = await browser.newContext({ viewport: { width: 1100, height: 680 } });
     const A = await page({}, ctx), B = await page({}, ctx);
     await A.goto(base); await B.goto(base); await sleep(900);
-    await A.click('.tabs button[data-t=tMP]'); await A.click('#bQuick'); await sleep(1500);
+    await A.click('.tabs button[data-t=tMP]'); await A.click('#bQuick'); await sleep(300);
+    ok(await A.isVisible('#nameGate'), 'quick match started without a driver name'); await A.click('#gateGo'); await sleep(300);
+    for (const P of [A, B]) await P.evaluate(() => { window.__eh.cfg.nameOK = true; }); await sleep(1500);
     ok(await eh(A, () => window.__eh.MP.host && window.__eh.MP.quick), 'first player did not open a quick match');
     await B.click('.tabs button[data-t=tMP]'); await B.click('#bQuick'); await sleep(1500);
     ok(await eh(B, () => !!window.__eh.MP.code && !window.__eh.MP.host), 'second player was not matched');
@@ -248,9 +259,16 @@ async function quitToMenu(p) { await p.click('#bPause'); await p.click('#bQuit')
     await p.click('.lbtabs button[data-lb=top]'); await sleep(500);
     const all = await p.$$eval('#lbTopList li', l => l.map(x => x.textContent));
     ok(all.some(r => /NeonViper.*Extreme/.test(r)), 'top board missing name or difficulty: ' + all.join(' / '));
+    for (let i = 0; i < 55; i++) { sb.players['bot-' + i] = 'Bot' + i; sb.scores.push({ player_id: 'bot-' + i, mode: 'endless', score: 50000 + i, km: 9, car: 'Vela GT', diff: 'normal' }); }
+    const pid = await eh(p, () => window.__eh.cfg.pid); sb.scores.push({ player_id: pid, mode: 'endless', score: 1000, km: 1, car: 'Vela GT', diff: 'easy' });
+    await p.click('#lbRefresh'); await sleep(800);
+    const pinned = await p.$$eval('#lbTopList li', l => l.map(x => x.textContent)), pnote = await p.textContent('#lbTopNote');
+    ok(pinned.length === 52 && /Tester One/.test(pinned[51]) && /#58/.test(pnote), 'own rank not pinned: ' + pinned.slice(-2).join(' / ') + ' | ' + pnote);
+    await p.click('#lbRange button[data-r=week]'); await sleep(500); ok((await p.$$('#lbTopList li')).length > 0, 'this week board empty');
+    await p.click('#lbRange button[data-r=all]'); await sleep(300);
     await p.click('#lbDiffs button[data-d=easy]'); await sleep(500);
     const easy = await p.$$eval('#lbTopList li', l => l.map(x => x.textContent));
-    ok(easy.length === 1 && /TurboFalcon.*Easy/.test(easy[0]), 'easy filter wrong: ' + easy.join(' / '));
+    ok(easy.length === 2 && /TurboFalcon.*Easy/.test(easy[0]), 'easy filter wrong: ' + easy.join(' / '));
     await p.click('.tabs button[data-t=tRace]'); await sleep(500);
     ok((await p.$$eval('#miniList li', l => l.map(x => x.textContent))).some(r => /NeonViper/.test(r)), 'mini high-score board beside the daily is empty');
     noErrors(p); await p.close(); g.close(); sb.close();
