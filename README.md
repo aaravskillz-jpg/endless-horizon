@@ -48,6 +48,7 @@ Start 8th of 8, pass the rivals, beat the clock to every checkpoint and keep you
 - **Read the road:** corner warnings, a radar showing what's ahead, and a longer view distance. Notifications stay in a small side feed, out of the way.
 - **10 power-ups:** nitro, shield, magnet, double score, repair, extra time, ghost (drive through cars), time freeze, EMP blast (clears traffic and police) and turbo rush (6 seconds unstoppable: smash through traffic with no damage, then nitro refills). Near-miss combos fill your nitro.
 - **Runs smoothly on phones and iPads:** graphics quality adjusts automatically to keep the frame rate up. You can also pick Quality or Performance under Graphics.
+- **Past daily winners:** the Leaderboard tab lists the winner of each of the last 14 daily challenges, and the daily card shows yesterday's winner. Every driver picks a name before their first race.
 - **Difficulty modes:** Chill, Normal and Insane. Unlock new start regions by reaching them.
 - **Records and badges:** career stats, your top 5 runs and 12 badges to earn, all saved in your browser.
 - **Keyboard and touch controls:** works on phones and tablets.

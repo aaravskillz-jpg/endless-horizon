@@ -30,6 +30,9 @@ function fakeSupabase() {
   const players = { 'seed-1': 'TurboFalcon', 'seed-2': 'NeonViper' }, scores = [];
   const day = new Date(); const key = day.getFullYear() + '-' + String(day.getMonth() + 1).padStart(2, '0') + '-' + String(day.getDate()).padStart(2, '0');
   scores.push({ player_id: 'seed-1', mode: 'daily', day: key, score: 18000, km: 4.2, car: 'Vela GT', cleared: true });
+  const ago = n => { const d = new Date(); d.setDate(d.getDate() - n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  scores.push({ player_id: 'seed-2', mode: 'daily', day: ago(1), score: 9000, km: 3.9, car: 'Kestrel R', cleared: true }, { player_id: 'seed-1', mode: 'daily', day: ago(1), score: 15000, km: 2.5, car: 'Vela GT', cleared: false });
+  scores.push({ player_id: 'seed-1', mode: 'daily', day: ago(2), score: 7000, km: 3.1, car: 'Vela GT', cleared: true }, { player_id: 'seed-2', mode: 'daily', day: ago(40), score: 99, km: 9, car: 'Vela GT', cleared: true });
   scores.push({ player_id: 'seed-2', mode: 'endless', day: null, score: 30000, km: 6.1, car: 'Kestrel R', diff: 'extreme', cleared: false });
   scores.push({ player_id: 'seed-1', mode: 'endless', day: null, score: 12000, km: 3.0, car: 'Vela GT', diff: 'easy', cleared: false });
   const srv = listen((req, res) => {
@@ -52,9 +55,9 @@ function fakeSupabase() {
     }
     const view = u.pathname.split('/').pop(), best = {};
     if (view === 'daily_best') {
-      const d = (u.searchParams.get('day') || '').replace('eq.', '');
-      for (const s of scores) if (s.mode === 'daily' && s.day === d) { const b = best[s.player_id]; if (!b || s.km > b.km || (s.km === b.km && s.score > b.score)) best[s.player_id] = s; }
-      return send(200, Object.values(best).sort((a, b) => b.km - a.km || b.score - a.score).map(s => ({ name: players[s.player_id], km: s.km, score: s.score, car: s.car, cleared: !!s.cleared })));
+      const dq = u.searchParams.getAll('day'), okDay = day => dq.every(q => q.startsWith('eq.') ? day === q.slice(3) : q.startsWith('gte.') ? day >= q.slice(4) : q.startsWith('lt.') ? day < q.slice(3) : true);
+      for (const s of scores) if (s.mode === 'daily' && okDay(s.day)) { const b = best[s.player_id + s.day]; if (!b || s.km > b.km || (s.km === b.km && s.score > b.score)) best[s.player_id + s.day] = s; }
+      return send(200, Object.values(best).sort((a, b) => (b.day > a.day) - (b.day < a.day) || b.km - a.km || b.score - a.score).map(s => ({ day: s.day, name: players[s.player_id], km: s.km, score: s.score, car: s.car, cleared: !!s.cleared })));
     }
     if (view === 'endless_best') {
       for (const s of scores) if (s.mode === 'endless') { const b = best[s.player_id]; if (!b || s.score > b.score) best[s.player_id] = s; }
@@ -98,7 +101,8 @@ async function test(name, fn) {
   try { await fn(); results.push({ name, pass: true, ms: Date.now() - t }); console.log('PASS', name); }
   catch (e) { results.push({ name, pass: false, ms: Date.now() - t, err: e.message }); console.log('FAIL', name, '\n     ', e.message); }
 }
-async function startRace(p) { await p.click('#bStart'); await sleep(4300); }
+const named = p => p.evaluate(() => { window.__eh.cfg.nameOK = true; });
+async function startRace(p) { await named(p); await p.click('#bStart'); await sleep(4300); }
 async function quitToMenu(p) { await p.click('#bPause'); await p.click('#bQuit'); await sleep(300); }
 
 // ---------- tests ----------
@@ -120,7 +124,7 @@ async function quitToMenu(p) { await p.click('#bPause'); await p.click('#bQuit')
   });
 
   await test('cameras, switching, restart and quit never freeze', async () => {
-    const p = await page(); await p.goto(gameURL()); await sleep(800);
+    const p = await page(); await p.goto(gameURL()); await sleep(800); await named(p);
     for (const v of ['0', '1', '2']) {
       await p.click(`.segc[data-o=view] button[data-v="${v}"]`); await p.click('#bStart'); await sleep(600); await alive(p);
       await p.click('#bCam'); await sleep(300); await alive(p); await p.click('#bCam'); await sleep(300); await alive(p);
@@ -156,7 +160,7 @@ async function quitToMenu(p) { await p.click('#bPause'); await p.click('#bQuit')
     const p = await page(); await p.goto(gameURL('&autopilot=1')); await p.evaluate(() => localStorage.setItem('eh_best', '999999')); await p.reload(); await sleep(800);
     const n = await eh(p, () => window.__eh.CARS.length);
     for (let i = 0; i < n; i++) {
-      await p.evaluate(i => { window.__eh.cfg.car = i; }, i); await p.click('#bStart'); await sleep(QUICK ? 900 : 1600); await alive(p); await quitToMenu(p);
+      await p.evaluate(i => { window.__eh.cfg.car = i; window.__eh.cfg.nameOK = true; }, i); await p.click('#bStart'); await sleep(QUICK ? 900 : 1600); await alive(p); await quitToMenu(p);
     }
     noErrors(p); await p.close();
   });
@@ -192,7 +196,9 @@ async function quitToMenu(p) { await p.click('#bPause'); await p.click('#bQuit')
     await p.goto(gameURL()); await sleep(900);
     const w = await p.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: innerWidth }));
     ok(w.sw <= w.iw + 1, 'page wider than the phone screen');
-    await p.tap('#bStart'); await sleep(1500); ok(!(await p.isHidden('#touch')), 'touch controls hidden'); await alive(p);
+    await p.tap('#bStart'); await sleep(400); ok(await p.isVisible('#nameGate'), 'race started without a driver name');
+    await p.tap('#gateRand'); await p.tap('#gateGo'); await sleep(1500); ok(!(await p.isHidden('#touch')), 'touch controls hidden'); await alive(p);
+    ok(await eh(p, () => window.__eh.cfg.nameOK && window.__eh.mode === 'play'), 'race did not start after picking a name');
     noErrors(p); await ctx.close();
   });
 
@@ -256,6 +262,10 @@ async function quitToMenu(p) { await p.click('#bPause'); await p.click('#bQuit')
     await p.click('#bMenu'); await sleep(300); await p.click('.tabs button[data-t=tRec]'); await sleep(700);
     const rows = await p.$$eval('#lbDailyList li', l => l.map(x => x.textContent));
     ok(rows.some(r => /Tester One/.test(r)) && rows.some(r => /TurboFalcon/.test(r)), 'daily board missing players: ' + rows.join(' / '));
+    const past = await p.$$eval('#lbPastList li', l => l.map(x => x.textContent));
+    ok(past.length === 2 && /NeonViper.*3\.90 km.*beat 1 driver/.test(past[0]) && /TurboFalcon.*3\.10 km/.test(past[1]), 'past winners wrong: ' + past.join(' / '));
+    await p.click('.tabs button[data-t=tRace]'); await sleep(600); ok(/yesterday's winner NeonViper/.test(await p.textContent('#dStat')), 'yesterday winner missing on daily card');
+    await p.click('.tabs button[data-t=tRec]'); await sleep(500);
     await p.click('.lbtabs button[data-lb=top]'); await sleep(500);
     const all = await p.$$eval('#lbTopList li', l => l.map(x => x.textContent));
     ok(all.some(r => /NeonViper.*Extreme/.test(r)), 'top board missing name or difficulty: ' + all.join(' / '));

@@ -2,6 +2,11 @@
 
 The same list appears in the game under **What's new**. It's kept in `src/game.html` between `CHANGELOG-START` and `CHANGELOG-END`.
 
+## 1.15 · 2026-12-18
+- Past daily winners: see who won each of the last 14 daily challenges on the Leaderboard tab
+- Yesterday's winner is shown on the daily challenge card
+- Every driver picks a name before their first race
+
 ## 1.14 · 2026-12-18
 - Smoother on phones and iPads: automatic graphics quality, plus a Graphics setting (Auto, Quality, Performance)
 - Four new maps: Jungle Falls, Harbor Docks, Windmill Fields and Cyber Grid

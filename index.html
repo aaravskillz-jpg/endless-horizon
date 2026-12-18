@@ -235,6 +235,7 @@ body.touch .br{bottom:calc(100px + env(safe-area-inset-bottom,0px));width:120px}
 .lbhead b{font-family:"Racing Sans One",sans-serif;font-weight:400;font-size:20px}
 .lbhead span{font-size:12px;opacity:.75}
 .lbrank{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:4px}
+.pwhead{margin-top:18px}.lbrank.pastw li{grid-template-columns:4.4em minmax(0,1fr) auto auto minmax(0,auto)}.lbrank.pastw li .r{font-size:12px;white-space:nowrap;width:auto}
 .lbrank li{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto auto minmax(0,auto);gap:10px;align-items:center;background:rgba(255,255,255,.05);border-radius:9px;padding:6px 10px;font-size:14px}
 .lbrank .r{font:15px Bungee,sans-serif}
 .lbrank .n{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -428,6 +429,8 @@ kbd{display:inline-block;min-width:24px;padding:0 6px;border-radius:6px;backgrou
               <div class="lbhead"><b id="lbDailyTitle">Daily challenge</b><span id="lbDailyMeta"></span></div>
               <ol class="lbrank" id="lbDailyList"></ol>
               <p class="lbnote" id="lbDailyNote"></p>
+              <div class="lbhead pwhead"><b>Past daily winners</b><span>last 14 days · furthest distance wins</span></div>
+              <ol class="lbrank pastw" id="lbPastList"></ol>
             </div>
             <div id="lbTop" class="lbsec" hidden>
               <div class="lbhead"><b>Top high scores</b><span>best score per driver · endless mode <button class="linkb" id="lbRefresh" type="button">Refresh</button></span></div>
@@ -516,7 +519,7 @@ kbd{display:inline-block;min-width:24px;padding:0 6px;border-radius:6px;backgrou
 <div id="nameGate" class="ov" hidden>
   <div class="panel">
     <h2>Pick your driver name</h2>
-    <p>Your name appears on the daily challenge leaderboard and in multiplayer. Once you claim it, nobody else can use it.</p>
+    <p>Before your first race, choose the name other players will see. It appears on the leaderboards, in past daily winners and in multiplayer. Once you claim it, nobody else can use it.</p>
     <form id="gateForm" class="nform gform"><input id="gateIn" maxlength="16" autocomplete="off" spellcheck="false" aria-label="Driver name"><button type="button" class="pbtn" id="gateRand">Random name</button></form>
     <div class="nmsg" id="gateMsg" role="status"></div>
     <p class="dnote">3 to 16 letters, numbers, spaces or _. Keep it friendly and do not use your real full name.</p>
@@ -566,8 +569,9 @@ kbd{display:inline-block;min-width:24px;padding:0 6px;border-radius:6px;backgrou
 {
 const $=id=>document.getElementById(id);
 /* CHANGELOG-START (newest first; the daily maintenance task adds entries here) */
-const VERSION='1.14';
+const VERSION='1.15';
 const CHANGES=[
+ ['1.15','2026-12-18',['Past daily winners: see who won each of the last 14 daily challenges on the Leaderboard tab','Yesterday\'s winner is shown on the daily challenge card','Every driver picks a name before their first race']],
  ['1.14','2026-12-18',['Smoother on phones and iPads: automatic graphics quality, plus a Graphics setting','Four new maps: Jungle Falls, Harbor Docks, Windmill Fields and Cyber Grid','Four new cars: NPC Sedan, Brainrot Buggy, Main Character and Rizz Rocket','More physics: air time over crests, crosswinds, aquaplaning puddles, crashes that knock cars sideways','Leaderboard: today, this week and all time, plus your own rank even outside the top 50','Pick your driver name before the daily challenge and online races']],
  ['1.13','2026-12-18',['Fixed a rare freeze after a long lag spike','Top high scores board with names and difficulty, right beside the daily challenge','Filter the high scores by difficulty','Multiplayer Sprint mode: first to 2, 3 or 5 km wins','Live standings, finish times, Rematch button and quick chat in multiplayer']],
  ['1.12','2026-12-18',['Smoother on low-end phones: lighting effects are reused instead of rebuilt every frame']],
@@ -683,6 +687,12 @@ const DF=()=>GO.daily?DIFF.daily:DIFF[GO.diff||cfg.diff]||DIFF.normal;
 const RU=k=>!!(GO.daily&&GO.mods&&GO.mods.includes(k));
 const DMODS=[['glass','Glass cannon','One real crash wrecks the car'],['nonitro','Dry tank','Nitro is disabled (Turbo pickups still work)'],['rush','Rush hour','Twice the traffic'],
   ['cops','Most wanted','Every police car you pass gives chase'],['short','Short fuse','Checkpoints give 30% less time'],['slick','Black ice','30% less grip everywhere'],['swerve','Road rage','All traffic changes lanes']];
+function dkey(back){const d=new Date();d.setDate(d.getDate()-(back||0));return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const dshort=k=>{const[,m,dd]=k.split('-');return(+dd)+' '+MON[+m-1]};
+// best driver for each of the last N days, ranked like the daily board (distance, then score)
+async function lbPastWinners(days){const rows=await lbFetch('daily_best?day=gte.'+dkey(days)+'&day=lt.'+dkey(0)+'&order=day.desc,km.desc,score.desc&limit=3000&select=day,name,km,score,car,cleared'),out=[],cnt={};
+  for(const r of rows){cnt[r.day]=(cnt[r.day]||0)+1;if(!out.length||out[out.length-1].day!==r.day)out.push(r)}for(const r of out)r.n=cnt[r.day];return out}
 function dayInfo(){const d=new Date(),key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),n=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);
   const a=Math.floor(hash(n*1.37+.5)*DMODS.length);let b=Math.floor(hash(n*7.91+.3)*DMODS.length);if(b===a)b=(a+3)%DMODS.length;
   return{key,n,seed:(n*7919)%2147483000+1,region:n%BIOMES.length,mods:[DMODS[a],DMODS[b]],km:3+n%3}}
@@ -1617,6 +1627,7 @@ $('prev').onclick=()=>{cfg.car=(cfg.car+CARS.length-1)%CARS.length;if(CAR().sig)
 $('next').onclick=()=>{cfg.car=(cfg.car+1)%CARS.length;if(CAR().sig)cfg.paint=CAR().sig;saveCfg();garageUI()};
 function nameUI(){$('pName').textContent=cfg.pname}
 let gateNext=null;
+if(cfg.preg&&cfg.preg===cfg.pname)cfg.nameOK=true;
 function needName(next){if(cfg.nameOK)return next();gateNext=next;$('gateIn').value=cfg.pname;$('gateMsg').textContent='';$('menu').hidden=true;$('nameGate').hidden=false;setTimeout(()=>{$('gateIn').focus();$('gateIn').select()},50)}
 function gateClose(){$('nameGate').hidden=true;$('menu').hidden=false;gateNext=null}
 $('gateBack').onclick=gateClose;
@@ -1677,7 +1688,13 @@ async function lbShow(){
         if(!rows.length)lbEmpty(ol,'Nobody has raced today\'s challenge yet. Be the first.');const my=rows.findIndex(r=>r.name===cfg.pname);
         note.textContent=my>=0?'You are #'+(my+1)+' of '+rows.length+' today. Ranked by distance, then score.':'Ranked by distance, then score. Play the daily to get on the board.'}
       catch(e){note.textContent='Could not load the online leaderboard right now. Showing this device.';lbLocalDaily(ol,d)}}
-    else{lbLocalDaily(ol,d);note.textContent='Showing this device only. Everyone\'s scores appear here once the online leaderboard is connected.'}}
+    else{lbLocalDaily(ol,d);note.textContent='Showing this device only. Everyone\'s scores appear here once the online leaderboard is connected.'}
+    const pl=$('lbPastList');pl.textContent='';
+    if(lbOn()){lbEmpty(pl,'Loading…');try{const w=await lbPastWinners(14);pl.textContent='';
+        for(const r of w){const li=lbRow(r.name,0,(+r.km).toFixed(2)+' km',(r.cleared?'cleared · ':'')+(r.n<2?'only driver':'beat '+(r.n-1)+(r.n===2?' driver':' drivers')),r.name===cfg.pname);li.querySelector('.r').textContent=dshort(r.day);pl.append(li)}
+        if(!w.length)lbEmpty(pl,'No past winners yet. Win today\'s challenge to be the first.')}
+      catch(e){pl.textContent='';lbEmpty(pl,'Could not load past winners right now.')}}
+    else lbEmpty(pl,'Past winners appear here once the online leaderboard is connected.')}
   if(lbView==='top'){const ol=$('lbTopList'),note=$('lbTopNote');ol.textContent='';
     document.querySelectorAll('#lbDiffs button').forEach(b=>b.classList.toggle('on',b.dataset.d===lbDiff));
     document.querySelectorAll('#lbRange button').forEach(b=>b.classList.toggle('on',b.dataset.r===lbRange));
@@ -1697,7 +1714,8 @@ function panelUI(){
     $('dStat').textContent=(st?'Best today '+st.best.toFixed(2)+' km'+(st.cleared?' · cleared':''):'Not attempted today')+' · streak '+streak+(streak===1?' day':' days')}
   nameUI();mpRender();miniLB();
   if(lbOn()){const d=dayInfo();lbFetch('daily_best?day=eq.'+encodeURIComponent(d.key)+'&order=km.desc,score.desc&limit=200&select=name').then(rows=>{const i=rows.findIndex(r=>r.name===cfg.pname);
-    $('dStat').textContent+=' · '+(i>=0?'online rank #'+(i+1)+' of '+rows.length:rows.length+' drivers today')}).catch(()=>{})}
+    $('dStat').textContent+=' · '+(i>=0?'online rank #'+(i+1)+' of '+rows.length:rows.length+' drivers today')}).catch(()=>{});
+    lbPastWinners(1).then(w=>{if(w[0])$('dStat').textContent+=' · yesterday\'s winner '+w[0].name+(w[0].name===cfg.pname?' (you!)':'')}).catch(()=>{})}
   const R=$('regBtns');R.innerHTML=BIOMES.map((b,i)=>{const ok=ST.regions.includes(i);return `<button data-v="${i}"${ok?'':' disabled title="Reach it in a race to unlock"'}>${b.name}${ok?'':' (locked)'}</button>`}).join('');
   if(!ST.regions.includes(+cfg.region))cfg.region='0';
   const nb=BADGES.filter(b=>ST.badges[b[0]]).length;
@@ -1841,7 +1859,7 @@ function startRace(o){
 function toMenu(){if(CH){const c=$('chal');c.hidden=false;c.textContent='';const b=document.createElement('b');b.textContent=fmt(CH.score);c.append(CH.by+' challenged you: beat ',b,' in endless mode')}sirenOn(false);musStop();$('feed').textContent='';if(MP.active){MP.active=false}newGame('demo');paused=false;for(const id of['over','pause','hud','touch','lights'])$(id).hidden=true;$('menu').hidden=false;$('bestM').textContent=fmt(best);$('tip').textContent=TIPS[Math.random()*TIPS.length|0];panelUI();garageUI();$('bStart').focus({preventScroll:true});$('menu').scrollTop=0}
 function setPause(p){if(mode!=='play')return;paused=p;$('pause').hidden=!p;if(p)musStop();else musStart();if(p){$('bResume').focus();if(engG)engG.gain.value=0;sirenOn(false)}else if(S.chase)sirenOn(true)}
 function setMute(m){muted=m;try{localStorage.setItem('eh_mute',m?'1':'0')}catch(e){}if(master)master.gain.value=m?0:.5;$('bMute').textContent=m?'MUTE':'SND'}
-$('bStart').onclick=()=>startRace({});$('bRestart').onclick=()=>{if(MP.active)return;startRace(LAST)};
+$('bStart').onclick=()=>needName(()=>startRace({}));$('bRestart').onclick=()=>{if(MP.active)return;startRace(LAST)};
 $('bAgain').onclick=()=>{if(MP.active&&MP.host&&Object.keys(MP.players).length>=2){MP.active=false;mpStartRace();return}if(MP.active){MP.active=false;toMenu();openTab('tMP');if(MP.host)mpLobby()}else startRace(LAST)};
 $('bDaily').onclick=()=>needName(()=>{const d=dayInfo();startRace({daily:true,seed:d.seed,region:d.region,mods:d.mods.map(m=>m[0]),km:d.km,key:d.key,n:d.n})});
 const fmtT=t=>Math.floor(t/60)+':'+(t%60).toFixed(1).padStart(4,'0');
@@ -1876,7 +1894,7 @@ addEventListener('keydown',e=>{
   if(e.code==='KeyR'&&!e.repeat){const o=['phonk','synth','off'];cfg.music=o[(o.indexOf(cfg.music)+1)%3];saveCfg();musStop();if(mode==='play'&&!paused)musStart();garageUI();notify('Music: '+({phonk:'Drift phonk',synth:'Synthwave',off:'Off'})[cfg.music],'#c4b5fd',true)}
   if(e.code==='KeyC'&&!e.repeat)cycleCam();
   if((e.code==='BracketLeft'||e.code==='BracketRight'||e.code==='Minus'||e.code==='Equal')&&!e.repeat){const o=['-12','0','12','24'],i=clamp(o.indexOf(cfg.fov)+(e.code==='BracketRight'||e.code==='Equal'?1:-1),0,3);cfg.fov=o[i];saveCfg();garageUI();notify('Field of view: '+['Narrow','Normal','Wide','Ultra'][i],'#fff',true)}
-  if(e.code==='Enter'&&!$('menu').hidden&&document.activeElement===document.body)startRace();
+  if(e.code==='Enter'&&!$('menu').hidden&&document.activeElement===document.body&&$('nameGate').hidden)needName(()=>startRace());
 });
 addEventListener('keyup',e=>{const k=KEYMAP[e.code];if(k)K[k]=false});
 document.querySelectorAll('.tp[data-k]').forEach(b=>{const k=b.dataset.k;
