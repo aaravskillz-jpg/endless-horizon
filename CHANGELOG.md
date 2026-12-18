@@ -2,6 +2,9 @@
 
 The same list appears in the game under **What's new**. It's kept in `src/game.html` between `CHANGELOG-START` and `CHANGELOG-END`.
 
+## 1.12 · 2026-12-18
+- Smoother on low-end phones: lighting effects are reused instead of rebuilt every frame
+
 ## 1.11 · 2026-12-17
 - The global leaderboard is live: daily challenge and top racer boards for every driver
 - Driver names are reserved worldwide

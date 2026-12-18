@@ -519,8 +519,9 @@ kbd{display:inline-block;min-width:24px;padding:0 6px;border-radius:6px;backgrou
 {
 const $=id=>document.getElementById(id);
 /* CHANGELOG-START (newest first; the daily maintenance task adds entries here) */
-const VERSION='1.11';
+const VERSION='1.12';
 const CHANGES=[
+ ['1.12','2026-12-18',['Smoother on low-end phones: lighting effects are reused instead of rebuilt every frame']],
  ['1.11','2026-12-17',['The global leaderboard is live: see how you rank against every driver','Your driver name is now reserved for you worldwide']],
  ['1.10','2026-12-14',['Quick match: jump into a race with other players, no code needed','Share your run, plus a Wordle-style result for the daily challenge','Challenge links: send a friend your score to beat','Report a bug link and this What\'s new panel','Automatic daily testing so bugs get caught and fixed']],
  ['1.9','2026-12-06',['Turbo is now Turbo Rush: unstoppable, smashes traffic, refills nitro','Fixed HUD labels wrapping onto two lines']],
@@ -1244,6 +1245,8 @@ function drawGantry(g){
 }
 
 /* ---------- frame ---------- */
+const GCACHE={};
+function cachedGrad(k,make){if(ctx!==mainCtx)return make();const key=k+W+'x'+H;return GCACHE[key]||(GCACHE[key]=make())}
 function project(p,wy,wz,camX,camY,camZ){p.cz=wz-camZ;p.scale=CD/p.cz;p.sx=W/2+LOOK-p.scale*camX*Kx;p.sy=HZ-p.scale*(wy-camY)*Ky;p.sw=p.scale*ROAD*Kx}
 function render(){
   const s=S,V=VW(),tf=clamp(V.f+(+cfg.fov||0)+s.kick*22+(cfg.sfov==='off'?0:Math.min(1.2,s.speed/maxS())*7+(s.boost||s.turbo>0?6:0)),60,130);
@@ -1304,7 +1307,7 @@ function render(){
     }
   }
   const night=!!b.night||ps.tunnel;
-  if(night){const g=ctx.createRadialGradient(W/2,H*.78,10,W/2,H*.7,W*.5);g.addColorStop(0,'rgba(255,236,190,.18)');g.addColorStop(1,'rgba(255,236,190,0)');ctx.fillStyle=g;ctx.fillRect(0,H*.4,W,H*.6)}
+  if(night){ctx.fillStyle=cachedGrad('head',()=>{const g=ctx.createRadialGradient(W/2,H*.78,10,W/2,H*.7,W*.5);g.addColorStop(0,'rgba(255,236,190,.18)');g.addColorStop(1,'rgba(255,236,190,0)');return g});ctx.fillRect(0,H*.4,W,H*.6)}
   for(const c of s.cars){const i=Math.floor(c.z/SEG);if(i>=bIdx&&i<bIdx+DRAW){const g=seg(i);if(g)g.cars.push(c)}}
   const pn=ps.i-bIdx,mx=maxS();
   for(let n=DRAW-1;n>=0;n--){const g=list[n];
@@ -1342,7 +1345,7 @@ function render(){
     ctx.lineWidth=5;ctx.strokeStyle='rgba(0,0,0,.6)';ctx.strokeText(f.txt,f.x,f.y);ctx.fillStyle=f.col;ctx.fillText(f.txt,f.x,f.y)}
   ctx.globalAlpha=1;
   if(false){ctx.font=`${clamp(W*.03,18,28)|0}px "Racing Sans One",sans-serif`;ctx.textAlign='center';ctx.lineWidth=5;ctx.strokeStyle='rgba(0,0,0,.6)';const tx='DRIFT '+s.driftT.toFixed(1)+'s';ctx.strokeText(tx,W/2,H*.5);ctx.fillStyle='#ff9cf0';ctx.fillText(tx,W/2,H*.5)}
-  if(cfg.fx!=='off'){const vg=ctx.createRadialGradient(W/2,H*.55,Math.min(W,H)*.45,W/2,H*.55,Math.max(W,H)*.78);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.28)');ctx.fillStyle=vg;ctx.fillRect(0,0,W,H)}
+  if(cfg.fx!=='off'){ctx.fillStyle=cachedGrad('vig',()=>{const vg=ctx.createRadialGradient(W/2,H*.55,Math.min(W,H)*.45,W/2,H*.55,Math.max(W,H)*.78);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.28)');return vg});ctx.fillRect(0,0,W,H)}
   if(BACK===0)drawCockpit(night);
   if(s.flash>0){ctx.fillStyle=`rgba(255,40,60,${s.flash*.5})`;ctx.fillRect(0,0,W,H)}
   if(s.chase){const red=Math.floor(s.t*4)%2;ctx.fillStyle=red?'rgba(255,30,50,.1)':'rgba(40,80,255,.1)';ctx.fillRect(red?0:W/2,0,W/2,H)}
