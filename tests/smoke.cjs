@@ -30,7 +30,8 @@ function fakeSupabase() {
   const players = { 'seed-1': 'TurboFalcon', 'seed-2': 'NeonViper' }, scores = [];
   const day = new Date(); const key = day.getFullYear() + '-' + String(day.getMonth() + 1).padStart(2, '0') + '-' + String(day.getDate()).padStart(2, '0');
   scores.push({ player_id: 'seed-1', mode: 'daily', day: key, score: 18000, km: 4.2, car: 'Vela GT', cleared: true });
-  scores.push({ player_id: 'seed-2', mode: 'endless', day: null, score: 30000, km: 6.1, car: 'Kestrel R', cleared: false });
+  scores.push({ player_id: 'seed-2', mode: 'endless', day: null, score: 30000, km: 6.1, car: 'Kestrel R', diff: 'extreme', cleared: false });
+  scores.push({ player_id: 'seed-1', mode: 'endless', day: null, score: 12000, km: 3.0, car: 'Vela GT', diff: 'easy', cleared: false });
   const srv = listen((req, res) => {
     const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'apikey, authorization, content-type, prefer', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS' };
     const send = (code, body) => { res.writeHead(code, Object.assign({ 'Content-Type': 'application/json' }, cors)); res.end(body === undefined ? '' : JSON.stringify(body)); };
@@ -57,7 +58,12 @@ function fakeSupabase() {
     }
     if (view === 'endless_best') {
       for (const s of scores) if (s.mode === 'endless') { const b = best[s.player_id]; if (!b || s.score > b.score) best[s.player_id] = s; }
-      return send(200, Object.values(best).sort((a, b) => b.score - a.score).map(s => ({ name: players[s.player_id], score: s.score, km: s.km, car: s.car })));
+      return send(200, Object.values(best).sort((a, b) => b.score - a.score).map(s => ({ name: players[s.player_id], score: s.score, km: s.km, car: s.car, diff: s.diff })));
+    }
+    if (view === 'scores') { // filtered scores with embedded driver name, like PostgREST select=...,players(name)
+      const mode = (u.searchParams.get('mode') || '').replace('eq.', ''), diff = (u.searchParams.get('diff') || '').replace('eq.', '');
+      const rows = scores.filter(s => (!mode || s.mode === mode) && (!diff || s.diff === diff)).sort((a, b) => b.score - a.score);
+      return send(200, rows.map(s => ({ score: s.score, km: s.km, car: s.car, diff: s.diff, players: { name: players[s.player_id] } })));
     }
     send(404, {});
   });
@@ -193,10 +199,23 @@ async function quitToMenu(p) { await p.click('#bPause'); await p.click('#bQuit')
     const code = ((await A.textContent('#mpStatus')).match(/Room code: (\w{5})/) || [])[1]; ok(code, 'no room code');
     await B.click('.tabs button[data-t=tMP]'); await B.fill('#mpCode', code); await B.click('#bJoin'); await sleep(1000);
     ok((await A.$$('#mpList li')).length === 2, 'host does not see the guest');
+    await A.click('.segc[data-o=mpmode] button[data-v="sprint"]'); await A.click('.segc[data-o=mpdist] button[data-v="2"]'); await sleep(400);
+    ok(/Sprint to 2 km/.test(await B.textContent('#mpInfo')), 'guest does not see the host settings');
+    await B.click('#mpChat button'); await sleep(300); ok(/GG/.test(await A.textContent('#feed') + await A.textContent('#mpStatus')), 'quick chat not received');
     await A.click('#bMPStart'); await sleep(7000);
-    ok(await eh(B, () => window.__eh.MP.active), 'guest did not start'); ok((await A.textContent('#mpHud')).length > 0, 'no opponent gap in HUD');
-    await B.evaluate(() => window.__eh.gameOver()); await A.evaluate(() => window.__eh.gameOver()); await sleep(1800);
-    ok((await A.$$('#mpRes li')).length === 2, 'results table incomplete');
+    ok(await eh(B, () => window.__eh.MP.active), 'guest did not start');
+    ok(/2\. /.test(await A.textContent('#mpHud')) && /\(you\)/.test(await A.textContent('#mpHud')), 'live standings missing');
+    ok(/Sprint: .* \/ 2 km/.test(await A.textContent('#dailyHud')), 'sprint progress missing');
+    // B crosses the 2 km line first (jump it near the line), then A wrecks
+    // both players are tabs in one window and browsers pause background tabs, so bring each to the front when it acts
+    await B.bringToFront(); await B.evaluate(() => { const S = window.__eh.S; S.pos = 3000 + (1.99 * 1000 / 0.005); }); await sleep(1500);
+    ok((await B.textContent('#oTitle')) === 'Finished!', 'guest did not finish the sprint');
+    await A.bringToFront(); await A.evaluate(() => window.__eh.gameOver()); await sleep(1800);
+    const res = await A.$$eval('#mpRes li', l => l.map(x => x.textContent));
+    ok(res.length === 2 && /^1\. .*\d:\d\d\.\d/.test(res[0]) && /did not finish/.test(res[1]), 'sprint results wrong: ' + res.join(' / '));
+    ok((await A.textContent('#bAgain')) === 'Rematch', 'host has no Rematch button');
+    await A.click('#bAgain'); await sleep(1500);
+    ok(await eh(A, () => window.__eh.mode === 'play') && await eh(B, () => window.__eh.mode === 'play'), 'rematch did not start for both');
     noErrors(A); noErrors(B); await ctx.close();
   });
 
@@ -227,7 +246,13 @@ async function quitToMenu(p) { await p.click('#bPause'); await p.click('#bQuit')
     const rows = await p.$$eval('#lbDailyList li', l => l.map(x => x.textContent));
     ok(rows.some(r => /Tester One/.test(r)) && rows.some(r => /TurboFalcon/.test(r)), 'daily board missing players: ' + rows.join(' / '));
     await p.click('.lbtabs button[data-lb=top]'); await sleep(500);
-    ok((await p.$$eval('#lbTopList li', l => l.map(x => x.textContent))).some(r => /NeonViper/.test(r)), 'top board missing');
+    const all = await p.$$eval('#lbTopList li', l => l.map(x => x.textContent));
+    ok(all.some(r => /NeonViper.*Extreme/.test(r)), 'top board missing name or difficulty: ' + all.join(' / '));
+    await p.click('#lbDiffs button[data-d=easy]'); await sleep(500);
+    const easy = await p.$$eval('#lbTopList li', l => l.map(x => x.textContent));
+    ok(easy.length === 1 && /TurboFalcon.*Easy/.test(easy[0]), 'easy filter wrong: ' + easy.join(' / '));
+    await p.click('.tabs button[data-t=tRace]'); await sleep(500);
+    ok((await p.$$eval('#miniList li', l => l.map(x => x.textContent))).some(r => /NeonViper/.test(r)), 'mini high-score board beside the daily is empty');
     noErrors(p); await p.close(); g.close(); sb.close();
   });
 

@@ -12,6 +12,26 @@
 :root{color-scheme:dark;--ink:#0c0a1f;--sun:#ffcf3a;--cy:#22d3ee;--red:#ff2d55;--hwy:#0b6b3a;--panel:rgba(12,10,31,.9);--line:rgba(255,255,255,.16)}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
+.dayrow{display:grid;gap:12px;margin-top:12px}
+.mp2 .dayrow .daily{margin-top:0}
+.mini{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.minih{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.minih b{font:18px "Racing Sans One",sans-serif;font-weight:400}
+.minil{margin-top:6px;gap:3px}
+.minil li{padding:4px 8px;font-size:13px;grid-template-columns:1.6em minmax(0,1fr) auto auto;gap:6px}
+.minil li .x{display:none}
+.dtag{display:inline-block;padding:0 6px;border-radius:5px;font:700 11px "Chakra Petch",sans-serif;vertical-align:1px;background:rgba(255,255,255,.12);color:#e5e7eb}
+.dtag.easy{background:#14532d;color:#86efac}.dtag.chill{background:#164e63;color:#a5f3fc}.dtag.normal{background:#3f3f46;color:#e4e4e7}.dtag.insane{background:#7c2d12;color:#fdba74}.dtag.extreme{background:#7f1d1d;color:#fca5a5}.dtag.online{background:#312e81;color:#c7d2fe}
+.dchips{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.dchips button{min-height:30px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid var(--line);font-size:12px;font-weight:700}
+.dchips button.on{background:var(--sun);color:var(--ink);border-color:var(--sun)}
+.mpset{margin-top:12px;display:grid;gap:10px}
+.mpinfo{font-size:13px;opacity:.85}
+.chat{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chat button{min-height:32px;padding:0 12px;border-radius:999px;background:rgba(167,139,250,.18);border:1px solid rgba(167,139,250,.5);font-size:13px;font-weight:700}
+.chat button:hover{background:rgba(167,139,250,.35)}
+#mpHud span.me{outline:1px solid rgba(255,207,58,.7)}
+@media(min-width:980px) and (min-height:540px){.mp2 .dayrow{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}.mp2 .dayrow .daily{flex-direction:column;align-items:stretch}}
 .flinks{display:flex;gap:6px 14px;flex-wrap:wrap;align-items:center}
 .linkb{background:none;border:0;padding:4px 0;color:#c4b5fd;font:600 13px "Chakra Petch",sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .linkb:hover{color:#fff}
@@ -195,7 +215,7 @@ body.touch .br{bottom:calc(100px + env(safe-area-inset-bottom,0px));width:120px}
 .lbhead b{font-family:"Racing Sans One",sans-serif;font-weight:400;font-size:20px}
 .lbhead span{font-size:12px;opacity:.75}
 .lbrank{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:4px}
-.lbrank li{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto minmax(0,auto);gap:10px;align-items:center;background:rgba(255,255,255,.05);border-radius:9px;padding:6px 10px;font-size:14px}
+.lbrank li{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto auto minmax(0,auto);gap:10px;align-items:center;background:rgba(255,255,255,.05);border-radius:9px;padding:6px 10px;font-size:14px}
 .lbrank .r{font:15px Bungee,sans-serif}
 .lbrank .n{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lbrank .v{font-family:"Share Tech Mono",monospace;color:var(--sun);white-space:nowrap}
@@ -360,9 +380,12 @@ kbd{display:inline-block;min-width:24px;padding:0 6px;border-radius:6px;backgrou
         <div class="tabs" role="tablist"><button role="tab" aria-selected="true" data-t="tRace">Race</button><button role="tab" aria-selected="false" data-t="tRec">Leaderboard</button><button role="tab" aria-selected="false" data-t="tBadge">Badges</button><button role="tab" aria-selected="false" data-t="tMP">Multiplayer</button><button role="tab" aria-selected="false" data-t="tHelp">How to play</button></div>
         <div class="tabwrap">
           <div class="tabp" id="tRace">
-            <div class="daily">
-              <div class="dmain"><div class="dtop"><b>Daily challenge</b><span id="dDate"></span></div><div class="dgoal" id="dGoal"></div><ul class="dmods" id="dMods"></ul><div class="dstat" id="dStat"></div></div>
-              <button class="btn dbtn" id="bDaily">Play daily</button>
+            <div class="dayrow">
+              <div class="daily">
+                <div class="dmain"><div class="dtop"><b>Daily challenge</b><span id="dDate"></span></div><div class="dgoal" id="dGoal"></div><ul class="dmods" id="dMods"></ul><div class="dstat" id="dStat"></div></div>
+                <button class="btn dbtn" id="bDaily">Play daily</button>
+              </div>
+              <div class="mini"><div class="minih"><b>Top high scores</b><button class="linkb" id="miniMore" type="button">See all</button></div><ol class="lbrank minil" id="miniList"></ol></div>
             </div>
             <div class="opts">
               <div class="segc wide2" data-o="diff"><span>Difficulty</span><button data-v="easy">Easy</button><button data-v="chill">Chill</button><button data-v="normal">Normal</button><button data-v="insane">Insane</button><button data-v="extreme">Extreme</button></div>
@@ -379,14 +402,15 @@ kbd{display:inline-block;min-width:24px;padding:0 6px;border-radius:6px;backgrou
             <p class="dnote">Easy: a full minute, light traffic, extra grip, no police, ×0.5 score. Extreme: 20 s start, packed traffic, hits hurt nearly double, police chase almost everything, ×2.2 score.</p>
           </div>
           <div class="tabp" id="tRec" hidden>
-            <div class="lbtabs" role="tablist"><button data-lb="daily" class="on" type="button">Today's daily</button><button data-lb="top" type="button">Top racers</button><button data-lb="me" type="button">My records</button></div>
+            <div class="lbtabs" role="tablist"><button data-lb="daily" class="on" type="button">Today's daily</button><button data-lb="top" type="button">Top high scores</button><button data-lb="me" type="button">My records</button></div>
             <div id="lbDaily" class="lbsec">
               <div class="lbhead"><b id="lbDailyTitle">Daily challenge</b><span id="lbDailyMeta"></span></div>
               <ol class="lbrank" id="lbDailyList"></ol>
               <p class="lbnote" id="lbDailyNote"></p>
             </div>
             <div id="lbTop" class="lbsec" hidden>
-              <div class="lbhead"><b>Top racers · endless mode</b><span>best score per driver</span></div>
+              <div class="lbhead"><b>Top high scores</b><span>best score per driver · endless mode</span></div>
+              <div class="dchips" id="lbDiffs"><button data-d="all" class="on" type="button">All</button><button data-d="easy" type="button">Easy</button><button data-d="chill" type="button">Chill</button><button data-d="normal" type="button">Normal</button><button data-d="insane" type="button">Insane</button><button data-d="extreme" type="button">Extreme</button></div>
               <ol class="lbrank" id="lbTopList"></ol>
               <p class="lbnote" id="lbTopNote"></p>
             </div>
@@ -410,11 +434,17 @@ kbd{display:inline-block;min-width:24px;padding:0 6px;border-radius:6px;backgrou
             <div class="badges" id="badges"></div>
           </div>
           <div class="tabp" id="tMP" hidden>
-            <p>Quick match puts you in a race with whoever else is looking, no code needed. Or create a private room, share the 5-letter code with friends and start when you are ready. Everyone drives the same road and sees each other on track; the best score wins. You race under your driver name.</p>
+            <p>Quick match puts you in a race with whoever else is looking, no code needed. Or create a private room, share the 5-letter code with friends and start when you are ready. Race a Sprint (first across the finish line wins) or a Score attack (best score wins). Everyone drives the same road and sees each other on track, with live standings. You race under your driver name.</p>
             <div class="acts" style="margin-top:10px"><button class="btn qmbtn" id="bQuick">Quick match</button><button class="btn ghost" id="bHost">Create private room</button></div>
             <div class="mprow"><label for="mpCode">Room code</label><input id="mpCode" maxlength="5" autocomplete="off" placeholder="ABCDE" style="text-transform:uppercase"><button class="btn ghost" id="bJoin">Join</button></div>
             <div id="mpStatus" class="mpst" role="status"></div>
             <ul id="mpList" class="mplist"></ul>
+            <div class="mpset" id="mpSet" hidden>
+              <div class="segc" data-o="mpmode"><span>Race mode</span><button data-v="sprint">Sprint: first to the finish</button><button data-v="score">Score attack: best score</button></div>
+              <div class="segc" data-o="mpdist"><span>Sprint distance</span><button data-v="2">2 km</button><button data-v="3">3 km</button><button data-v="5">5 km</button></div>
+              <div class="mpinfo" id="mpInfo"></div>
+            </div>
+            <div class="chat" id="mpChat" hidden></div>
             <div class="acts"><button class="btn" id="bMPStart" hidden>Start online race</button><button class="btn ghost" id="bLeave" hidden>Leave room</button></div>
             <p class="dnote">Uses a free public matchmaking server (PeerJS) and direct browser-to-browser connections. It works on the website version of the game; some school or work networks block these connections.</p>
           </div>
@@ -493,6 +523,7 @@ kbd{display:inline-block;min-width:24px;padding:0 6px;border-radius:6px;backgrou
       <div><b id="oNear">0</b><span>near misses</span></div>
     </div>
     <div id="mpRes" class="mpres" hidden></div>
+    <div class="chat" id="oChat" hidden></div>
     <div class="acts"><button class="btn" id="bAgain">Race again</button><button class="btn ghost" id="bShare">Share</button><button class="btn ghost" id="bMenu">Garage</button></div>
     <textarea id="shareBox" class="sharebox" rows="5" readonly hidden aria-label="Text to share"></textarea>
   </div>
@@ -502,8 +533,9 @@ kbd{display:inline-block;min-width:24px;padding:0 6px;border-radius:6px;backgrou
 {
 const $=id=>document.getElementById(id);
 /* CHANGELOG-START (newest first; the daily maintenance task adds entries here) */
-const VERSION='1.12';
+const VERSION='1.13';
 const CHANGES=[
+ ['1.13','2026-12-18',['Fixed a rare freeze after a long lag spike','Top high scores board with names and difficulty, right beside the daily challenge','Filter the high scores by difficulty','Multiplayer Sprint mode: first to 2, 3 or 5 km wins','Live standings, finish times, Rematch button and quick chat in multiplayer']],
  ['1.12','2026-12-18',['Smoother on low-end phones: lighting effects are reused instead of rebuilt every frame']],
  ['1.11','2026-12-17',['The global leaderboard is live: see how you rank against every driver','Your driver name is now reserved for you worldwide']],
  ['1.10','2026-12-14',['Quick match: jump into a race with other players, no code needed','Share your run, plus a Wordle-style result for the daily challenge','Challenge links: send a friend your score to beat','Report a bug link and this What\'s new panel','Automatic daily testing so bugs get caught and fixed']],
@@ -594,7 +626,7 @@ const VK={sedan:{h:.56,ct:.56,cb:.8,lt:'rect'},hatch:{h:.62,ct:.68,cb:.84,lt:'ta
   coupe:{h:.52,ct:.52,cb:.8,lt:'rect',wing:true,stripe:true},sixseven:{h:.58,ct:.6,cb:.82,lt:'rect',num67:true},redfc:{h:.62,ct:.68,cb:.84,lt:'tall',fc:true},aura:{h:.54,ct:.54,cb:.8,lt:'bar',halo:true},golden:{h:.46,ct:.46,cb:.74,lt:'bar',wing:true,gold:true},sigma:{h:.5,ct:.14,cb:.9,lt:'bar',sq:true,stealth:true},jupiter:{h:.5,ct:.5,cb:.78,lt:'round',bands:true,ring:true},pod:{h:.72,ct:.72,cb:.86,lt:'bar',bubble:true},classic:{h:.55,ct:.6,cb:.82,lt:'round',chrome:true,ww:true},baja:{h:.82,ct:.8,cb:.9,lt:'tall',lift:true,roofbar:true},lmp:{h:.42,ct:.3,cb:.62,lt:'bar',wing:true,fin:true,diff:true},kei:{h:.95,ct:.9,cb:.92,lt:'tall',bed:true,sq:true},roadster:{h:.46,ct:.5,cb:.72,lt:'round',open:true},
   rally:{h:.62,ct:.66,cb:.84,lt:'tall',rally:true},drift:{h:.5,ct:.5,cb:.78,lt:'rect',wing:true,glow:true,stance:true},shard:{h:.6,ct:.1,cb:.94,lt:'bar',sq:true},muscle:{h:.56,ct:.62,cb:.82,lt:'round',stripe:true,chrome:true},hyper:{h:.46,ct:.46,cb:.74,lt:'bar',wing:true,diff:true}};
 
-let cfg={car:0,paint:'#ff2d55',trans:'auto',units:'kmh',view:'0',diff:'normal',region:'0',fov:'0',sfov:'on',notif:'all',fx:'on',music:'phonk'};
+let cfg={mpmode:'sprint',mpdist:'3',car:0,paint:'#ff2d55',trans:'auto',units:'kmh',view:'0',diff:'normal',region:'0',fov:'0',sfov:'on',notif:'all',fx:'on',music:'phonk'};
 const DIFF={easy:{t:60,b:12,tr:.4,dm:.35,sc:.5,g:1.2,pol:9},chill:{t:40,b:6,tr:.6,dm:.7,sc:.75,g:1.05,pol:.82},normal:{t:30,b:0,tr:1,dm:1,sc:1,g:1,pol:.82},
   insane:{t:24,b:-4,tr:1.25,dm:1.3,sc:1.5,g:1,pol:.82},extreme:{t:20,b:-7,tr:1.6,dm:1.8,sc:2.2,g:.95,pol:.6},daily:{t:22,b:-3,tr:1.35,dm:1.5,sc:2,g:1,pol:.75}};
 let GO={};
@@ -845,7 +877,7 @@ function gameOver(title,why){
   ST.runs.push({s:Math.floor(S.score),km:+km.toFixed(2),car:CAR().name,d:new Date().toLocaleDateString(),df:GO.daily?'daily':GO.mp?'online':cfg.diff,p:S.bestPlace});
   if(S.daily){if(!ST.dly||ST.dly.key!==GO.key)ST.dly={key:GO.key,n:GO.n,best:0,cleared:false,streak:ST.dly?ST.dly.streak:0,lastN:ST.dly?ST.dly.lastN:-9};
     ST.dly.best=Math.max(ST.dly.best,+km.toFixed(2));if(S.dClear&&!ST.dly.cleared){ST.dly.cleared=true;ST.dly.streak=ST.dly.lastN===GO.n-1?ST.dly.streak+1:1;ST.dly.lastN=GO.n}}
-  if(MP.active){const r={name:MP.name,score:Math.floor(S.score),dist:+km.toFixed(2)};MP.results[MP.id]=r;mpSend(Object.assign({t:'end'},r))}
+  if(MP.active){const r={name:MP.name,score:Math.floor(S.score),dist:+km.toFixed(2),fin:S.fin?+S.finT.toFixed(2):0};MP.results[MP.id]=r;mpSend(Object.assign({t:'end'},r))}
   {const rec=ST.rec||(ST.rec={km:0,speed:0,near:0,combo:0,overt:0,drift:0});rec.km=Math.max(rec.km,+km.toFixed(2));rec.speed=Math.max(rec.speed,Math.round(S.top*.018));rec.near=Math.max(rec.near,S.near);rec.combo=Math.max(rec.combo,S.maxCombo);rec.overt=Math.max(rec.overt,S.overt);rec.drift=Math.max(rec.drift,+S.maxDrift.toFixed(1));
    const cb=ST.carBest||(ST.carBest={}),cn=CAR().name;if(!cb[cn]||cb[cn]<S.score)cb[cn]=Math.floor(S.score);
    if(S.daily){const dh=ST.dhist||(ST.dhist=[]);let e=dh.find(x=>x.key===GO.key);if(!e){e={key:GO.key,km:0,cleared:false,mods:(GO.mods||[]).join(',')};dh.unshift(e)}e.km=Math.max(e.km,+km.toFixed(2));e.cleared=e.cleared||S.dClear;ST.dhist=dh.slice(0,14)}}
@@ -854,8 +886,8 @@ function gameOver(title,why){
   ST.runs.sort((a,b)=>b.s-a.s);ST.runs=ST.runs.slice(0,10);S.rank=ST.runs.indexOf(myRun)+1;saveST();
   toast(title,'#ff5a6a');
   setTimeout(()=>{musStop();
-    $('oTitle').textContent=title==='TIME UP'?'Time up':title==='DAILY CLEARED'?'Daily cleared!':'Wrecked';
-    $('bAgain').textContent=MP.active?'Back to lobby':S.daily?'Retry daily':'Race again';mpResults();$('oWhy').textContent=why;
+    $('oTitle').textContent=title==='TIME UP'?'Time up':title==='DAILY CLEARED'?'Daily cleared!':title==='FINISHED'?'Finished!':'Wrecked';
+    $('bAgain').textContent=MP.active?(MP.host&&Object.keys(MP.players).length>=2?'Rematch':'Back to lobby'):S.daily?'Retry daily':'Race again';$('oChat').hidden=!MP.active;mpResults();$('oWhy').textContent=why;
     $('oScore').textContent=fmt(S.score);$('oBest').textContent=fmt(best);$('oNew').hidden=!nb;
     $('oDist').textContent=dst((S.pos-P0)*.005);$('oPos').textContent='P'+S.bestPlace;$('oTop').textContent=Math.round(spd(S.top))+(cfg.units==='mph'?' mph':' km/h');
     $('oCp').textContent=S.cps;$('oRank').textContent=S.rank>0?'#'+S.rank+' on your leaderboard':'';$('oOv').textContent=S.overt;$('oNear').textContent=S.near;
@@ -870,6 +902,7 @@ const tq=r=>r<1500?.6:r<5500?.6+.4*(r-1500)/4000:r<7600?1:.85;
 function update(dt){
   const s=S;if(s.slowT>0){s.slowT-=dt;dt*=.55}s.t+=dt;
   const car=CAR(),mx=maxS(),demo=mode==='demo',over=mode==='over',play=mode==='play';
+  ensure(Math.floor((s.pos+PZ)/SEG)+DRAW+10); // the road must exist under and ahead of the car, even after a long frame
   const pz0=s.pos+PZ,ps=seg(Math.floor(pz0/SEG));
   let L=K.left,R=K.right,B=K.brake,N=K.nitro;
   if(!play)L=R=B=N=false;
@@ -946,6 +979,7 @@ function update(dt){
     const tb0=s.turbo;for(const k of['inv','shield','magnet','x2','flash','bump','ghost','freeze','turbo'])s[k]=Math.max(0,s[k]-dt);
     if(tb0>0&&s.turbo<=0){s.nitro=1;s.nFull=true;notify('Turbo rush over · nitro refilled','#fdba74',true);sfx.power()}
     s.comboT-=dt*(car.kind==='aura'?.5:1);if(s.comboT<=0)s.combo=0;
+    if(GO.mp&&GO.mpMode==='sprint'&&!s.fin&&runKm()>=GO.mpDist){s.fin=true;s.finT=s.t-Math.max(0,s.goT);fireworks();sfx.gate();gameOver('FINISHED','You crossed the '+GO.mpDist+' km finish line in '+fmtT(s.finT)+'.');return}
     if(s.daily&&!s.dClear&&runKm()>=GO.km){s.dClear=true;fireworks();gameOver('DAILY CLEARED','You beat today\'s challenge. Come back tomorrow for a new one.');return}
     if(s.freeze<=0)s.time-=dt;if(!s.ms)newMission();msAdd('spd',Math.round(s.speed*.018));
     if(s.time<10&&Math.ceil(s.time)!==s.lastBeep){s.lastBeep=Math.ceil(s.time);sfx.beep()}
@@ -1438,9 +1472,11 @@ function hud(){
     const ms=s.ms,me=$('mission');if(ms&&s.count<=1.2){me.hidden=false;
       const pr=ms.k==='clean'?(ms.fail?'failed':'keep it clean'):(ms.k==='drift'||ms.k==='draft')?ms.p.toFixed(1)+' / '+ms.n+' s':(ms.k==='spd'||ms.k==='trap')?Math.round(ms.p)+' / '+ms.n+' km/h':Math.floor(ms.p)+' / '+ms.n;
       set('mission',(ms.done?'✓ Mission done: ':'Mission: ')+ms.t+(ms.done?'':'  ·  '+pr));me.className='mis'+(ms.done?' done':'')}else me.hidden=true;
-    const dh=$('dailyHud');dh.hidden=!s.daily;if(s.daily)set('dailyHud','Daily: '+runKm().toFixed(2)+' / '+GO.km+' km');
-    if(MP.active){s.mpT=(s.mpT||0)-1;if(s.mpT<=0){s.mpT=10;const me=s.pos-P0,el=$('mpHud');el.textContent='';
-      Object.values(MP.remote).sort((a,b)=>b.d-a.d).slice(0,4).forEach(r=>{const sp=document.createElement('span'),g=Math.round((r.d-me)*.005);sp.textContent=r.n+' '+(g>=0?'+':'')+g+' m';sp.style.color=r.c;el.append(sp)})}}
+    const dh=$('dailyHud'),spr=GO.mp&&GO.mpMode==='sprint';dh.hidden=!s.daily&&!spr;if(s.daily)set('dailyHud','Daily: '+runKm().toFixed(2)+' / '+GO.km+' km');else if(spr)set('dailyHud','Sprint: '+runKm().toFixed(2)+' / '+GO.mpDist+' km');
+    if(MP.active){s.mpT=(s.mpT||0)-1;if(s.mpT<=0){s.mpT=10;const spr=GO.mpMode==='sprint',el=$('mpHud');el.textContent='';
+      const list=Object.values(MP.remote).map(r=>({n:r.n,d:r.d,sc:r.sc||0,c:r.c,me:false}));list.push({n:MP.name,d:s.pos-P0,sc:s.score,c:'#ffcf3a',me:true});
+      list.sort((a,b)=>spr?b.d-a.d:b.sc-a.sc);
+      list.slice(0,6).forEach((r,i)=>{const sp=document.createElement('span');sp.textContent=(i+1)+'. '+r.n+(r.me?' (you)':'')+'  '+(spr?(r.d*.005/1000).toFixed(2)+' km':fmt(r.sc));sp.style.color=r.c;if(r.me)sp.className='me';el.append(sp)})}}
     const dv=$('drift');dv.hidden=!(s.driftT>.3);if(s.driftT>.3)set('drift','DRIFT '+s.driftT.toFixed(1)+' s')}
   set('pos',String(s.place));set('score',fmt(s.score));set('mult','×'+(+mult().toFixed(2)));
   {const ce=$('combo');const on=s.combo>=2&&s.comboT>0;ce.hidden=!on;if(on){set('comboN','COMBO ×'+(1+Math.min(s.combo,16)*.25).toFixed(2).replace(/0$/,''));$('comboBar').style.width=clamp(s.comboT/4,0,1)*100+'%';ce.classList.toggle('hot',s.combo>=8)}}
@@ -1500,12 +1536,24 @@ $('nameForm').onsubmit=async e=>{e.preventDefault();const n=$('nameIn').value.tr
   else{cfg.pid=uuid();cfg.preg='';msg.textContent='Name saved.'}
   cfg.pname=n;saveCfg();nameUI();nameClose();if(MP.code)mpLobby&&MP.host&&mpLobby()};
 $('paint').onclick=e=>{const p=e.target.dataset&&e.target.dataset.p;if(p){cfg.paint=p;saveCfg();garageUI()}};
-document.querySelectorAll('.segc').forEach(el=>el.onclick=e=>{const v=e.target.dataset&&e.target.dataset.v;if(v&&!e.target.disabled){cfg[el.dataset.o]=v;saveCfg();garageUI();if(el.dataset.o==='region'||el.dataset.o==='diff'){newGame('demo')}}});
+document.querySelectorAll('.segc').forEach(el=>el.onclick=e=>{const v=e.target.dataset&&e.target.dataset.v;if(v&&!e.target.disabled){cfg[el.dataset.o]=v;saveCfg();garageUI();if(MP.host&&MP.code&&/^(mpmode|mpdist|diff|region)$/.test(el.dataset.o))mpLobby();else if(/^mp/.test(el.dataset.o))mpRender();if(el.dataset.o==='region'||el.dataset.o==='diff'){newGame('demo')}}});
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>openTab(b.dataset.t));
-let lbView='daily';
+let lbView='daily',lbDiff='all';
+document.querySelectorAll('#lbDiffs button').forEach(b=>b.onclick=()=>{lbDiff=b.dataset.d;lbShow()});
+// best score per driver; for one difficulty, read the scores table (with driver names) and keep each driver's best
+async function lbTopRows(diff,n){
+  if(diff==='all')return(await lbFetch('endless_best?order=score.desc&limit='+n+'&select=name,score,km,car,diff')).map(r=>({name:r.name,score:r.score,km:r.km,car:r.car,diff:r.diff}));
+  const rows=await lbFetch('scores?mode=eq.endless&diff=eq.'+encodeURIComponent(diff)+'&order=score.desc&limit=400&select=score,km,car,diff,players(name)'),seen=new Set(),out=[];
+  for(const r of rows){const name=r.players&&r.players.name;if(!name||seen.has(name))continue;seen.add(name);out.push({name,score:r.score,km:r.km,car:r.car,diff:r.diff});if(out.length>=n)break}return out}
+async function miniLB(){const ol=$('miniList');if(!ol)return;
+  const fill=rows=>{ol.textContent='';rows.slice(0,5).forEach((r,i)=>{const li=lbRow(r.name,i,fmt(r.score),'',false,r.diff);if(r.name===cfg.pname)li.classList.add('me');ol.append(li)});if(!rows.length)lbEmpty(ol,'No high scores yet. Set the first one!')};
+  if(lbOn()){try{fill(await lbTopRows('all',5))}catch(e){fill(ST.runs.map(r=>({name:cfg.pname,score:r.s,diff:r.df})))}}
+  else fill(ST.runs.map(r=>({name:cfg.pname,score:r.s,diff:r.df})))}
+$('miniMore').onclick=()=>{lbView='top';openTab('tRec')};
 document.querySelectorAll('.lbtabs button').forEach(b=>b.onclick=()=>{lbView=b.dataset.lb;lbShow()});
-function lbRow(name,i,val,extra,me){const li=document.createElement('li');if(me)li.className='me';const a=document.createElement('span'),n=document.createElement('span'),v=document.createElement('span'),x=document.createElement('span');
-  a.className='r';a.textContent=i+1;n.className='n';n.textContent=name+(me?' (you)':'');v.className='v';v.textContent=val;x.className='x';x.textContent=extra;li.append(a,n,v,x);return li}
+const DLAB={easy:'Easy',chill:'Chill',normal:'Normal',insane:'Insane',extreme:'Extreme',online:'Online',daily:'Daily'};
+function lbRow(name,i,val,extra,me,diff){const li=document.createElement('li');if(me)li.className='me';const a=document.createElement('span'),n=document.createElement('span'),v=document.createElement('span'),x=document.createElement('span');
+  a.className='r';a.textContent=i+1;n.className='n';n.textContent=name+(me?' (you)':'');const tg=document.createElement('span');if(diff&&DLAB[diff]){tg.className='dtag '+diff;tg.textContent=DLAB[diff]}v.className='v';v.textContent=val;x.className='x';x.textContent=extra;li.append(a,n,tg,v,x);return li}
 function lbEmpty(ol,t){const li=document.createElement('li');li.className='empty';li.textContent=t;ol.append(li)}
 function lbLocalDaily(ol,d){ol.textContent='';const e=(ST.dhist||[]).find(x=>x.key===d.key);if(e)ol.append(lbRow(cfg.pname,0,e.km.toFixed(2)+' km',e.cleared?'cleared':'not cleared yet',true));else lbEmpty(ol,'You have not played today\'s challenge yet.')}
 async function lbShow(){
@@ -1520,10 +1568,13 @@ async function lbShow(){
       catch(e){note.textContent='Could not load the online leaderboard right now. Showing this device.';lbLocalDaily(ol,d)}}
     else{lbLocalDaily(ol,d);note.textContent='Showing this device only. Everyone\'s scores appear here once the online leaderboard is connected.'}}
   if(lbView==='top'){const ol=$('lbTopList'),note=$('lbTopNote');ol.textContent='';
-    if(lbOn()){note.textContent='Loading…';try{const rows=await lbFetch('endless_best?order=score.desc&limit=50&select=name,score,km,car');ol.textContent='';
-        rows.forEach((r,i)=>ol.append(lbRow(r.name,i,fmt(r.score),r.car+' · '+(+r.km).toFixed(2)+' km',r.name===cfg.pname)));if(!rows.length)lbEmpty(ol,'No scores yet. Race to claim the top spot.');note.textContent=''}
+    document.querySelectorAll('#lbDiffs button').forEach(b=>b.classList.toggle('on',b.dataset.d===lbDiff));
+    if(lbOn()){note.textContent='Loading…';try{const rows=await lbTopRows(lbDiff,50);ol.textContent='';
+        rows.forEach((r,i)=>ol.append(lbRow(r.name,i,fmt(r.score),r.car+' · '+(+r.km).toFixed(2)+' km',r.name===cfg.pname,r.diff)));
+        if(!rows.length)lbEmpty(ol,lbDiff==='all'?'No scores yet. Race to claim the top spot.':'No '+DLAB[lbDiff]+' scores yet. Be the first.');
+        const my=rows.findIndex(r=>r.name===cfg.pname);note.textContent=my>=0?'You are #'+(my+1)+(lbDiff==='all'?'':' on '+DLAB[lbDiff])+'.':''}
       catch(e){note.textContent='Could not load the online leaderboard right now.'}}
-    else{ST.runs.slice(0,10).forEach((r,i)=>ol.append(lbRow(cfg.pname,i,fmt(r.s),r.car+' · '+r.km+' km',true)));if(!ST.runs.length)lbEmpty(ol,'No runs yet.');note.textContent='Showing this device only.'}}
+    else{const runs=ST.runs.filter(r=>lbDiff==='all'||r.df===lbDiff).slice(0,10);runs.forEach((r,i)=>ol.append(lbRow(cfg.pname,i,fmt(r.s),r.car+' · '+r.km+' km',true,r.df)));if(!runs.length)lbEmpty(ol,'No runs yet.');note.textContent='Showing this device only.'}}
 }
 function panelUI(){
   {const d=dayInfo(),st=ST.dly&&ST.dly.key===d.key?ST.dly:null;$('dDate').textContent=d.key;
@@ -1531,7 +1582,7 @@ function panelUI(){
     const ul=$('dMods');ul.textContent='';for(const[,n,t]of d.mods){const li=document.createElement('li'),b=document.createElement('b');b.textContent=n+': ';li.append(b,t);ul.append(li)}
     const streak=ST.dly?(ST.dly.lastN>=d.n-1?ST.dly.streak:0):0;
     $('dStat').textContent=(st?'Best today '+st.best.toFixed(2)+' km'+(st.cleared?' · cleared':''):'Not attempted today')+' · streak '+streak+(streak===1?' day':' days')}
-  nameUI();mpRender();
+  nameUI();mpRender();miniLB();
   if(lbOn()){const d=dayInfo();lbFetch('daily_best?day=eq.'+encodeURIComponent(d.key)+'&order=km.desc,score.desc&limit=200&select=name').then(rows=>{const i=rows.findIndex(r=>r.name===cfg.pname);
     $('dStat').textContent+=' · '+(i>=0?'online rank #'+(i+1)+' of '+rows.length:rows.length+' drivers today')}).catch(()=>{})}
   const R=$('regBtns');R.innerHTML=BIOMES.map((b,i)=>{const ok=ST.regions.includes(i);return `<button data-v="${i}"${ok?'':' disabled title="Reach it in a race to unlock"'}>${b.name}${ok?'':' (locked)'}</button>`}).join('');
@@ -1577,18 +1628,24 @@ function mpHandle(msg,conn){
   if(msg.t==='hello'&&MP.host){MP.players[id]={id,name:String(msg.name||'Player').slice(0,16),kind:VK[msg.kind]?msg.kind:'coupe',paint:hexOk(msg.paint)};if(conn)conn.pid=id;mpLobby()}
   else if(msg.t==='busy'&&!MP.host&&msg.to===MP.id){if(MP.pending)MP.pending('busy')}
   else if(msg.t==='qm'&&!MP.host){mpStatus('Quick match: '+(+msg.n|0)+' racers · starting in '+(+msg.in|0)+' s')}
-  else if(msg.t==='lobby'&&!MP.host&&Array.isArray(msg.players)){if(MP.pending)MP.pending('joined');MP.players={};for(const p of msg.players.slice(0,8))MP.players[String(p.id)]={id:String(p.id),name:String(p.name||'Player').slice(0,16),paint:hexOk(p.paint),host:!!p.host};mpRender()}
+  else if(msg.t==='chat'&&CHATS.includes(msg.m)){const who=(MP.players[id]&&MP.players[id].name)||String(msg.n||'Player').slice(0,16);notify(who+': '+msg.m,'#c4b5fd',true);if(!MP.active)mpStatus(who+' says: '+msg.m)}
+  else if(msg.t==='lobby'&&!MP.host&&Array.isArray(msg.players)){if(MP.pending)MP.pending('joined');if(msg.set&&typeof msg.set==='object')MP.set={mode:msg.set.mode==='score'?'score':'sprint',dist:[2,3,5].includes(+msg.set.dist)?+msg.set.dist:3,diff:DIFF[msg.set.diff]?msg.set.diff:'normal',region:clamp(+msg.set.region|0,0,BIOMES.length-1)};MP.players={};for(const p of msg.players.slice(0,8))MP.players[String(p.id)]={id:String(p.id),name:String(p.name||'Player').slice(0,16),paint:hexOk(p.paint),host:!!p.host};mpRender()}
   else if(msg.t==='start'&&!MP.host){mpBegin(msg)}
-  else if(msg.t==='st'&&MP.active){MP.remote[id]=Object.assign(MP.remote[id]||{},{d:+msg.d||0,x:+msg.x||0,v:+msg.v||0,k:VK[msg.k]?msg.k:'coupe',c:hexOk(msg.c),n:String(msg.n||'Player').slice(0,16),at:performance.now()})}
-  else if(msg.t==='end'){MP.results[id]={name:String(msg.name||'Player').slice(0,16),score:+msg.score||0,dist:+msg.dist||0};mpResults()}
+  else if(msg.t==='st'&&MP.active){MP.remote[id]=Object.assign(MP.remote[id]||{},{d:+msg.d||0,x:+msg.x||0,v:+msg.v||0,k:VK[msg.k]?msg.k:'coupe',c:hexOk(msg.c),n:String(msg.n||'Player').slice(0,16),sc:+msg.sc||0,at:performance.now()})}
+  else if(msg.t==='end'){MP.results[id]={name:String(msg.name||'Player').slice(0,16),score:+msg.score||0,dist:+msg.dist||0,fin:+msg.fin>0?+msg.fin:0};mpResults();if(msg.fin>0&&MP.active&&mode==='play')notify(MP.results[id].name+' finished in '+fmtT(+msg.fin),'#fde68a',true)}
   else if(msg.t==='bye'){delete MP.players[id];delete MP.remote[id];if(MP.host)mpLobby();else mpRender()}
   else if(msg.t==='close'&&!MP.host){mpLeave(true);mpStatus('The host closed the room.')}
 }
-function mpLobby(){MP.players[MP.id]=Object.assign(mpMe(),{host:true});mpSend({t:'lobby',players:Object.values(MP.players)});mpRender();if(MP.quick)mpQmCheck()}
+function mpSettings(){return{mode:cfg.mpmode==='score'?'score':'sprint',dist:[2,3,5].includes(+cfg.mpdist)?+cfg.mpdist:3,diff:cfg.diff,region:ST.regions.includes(+cfg.region)?+cfg.region:0}}
+function mpLobby(){MP.players[MP.id]=Object.assign(mpMe(),{host:true});MP.set=mpSettings();mpSend({t:'lobby',players:Object.values(MP.players),set:MP.set});mpRender();if(MP.quick)mpQmCheck()}
 function mpRender(){
   const ul=$('mpList');if(!ul)return;ul.textContent='';
   for(const p of Object.values(MP.players)){const li=document.createElement('li'),dot=document.createElement('i');dot.style.background=hexOk(p.paint);li.append(dot,p.name+(p.host?' (host)':'')+(p.id===MP.id?' (you)':''));ul.append(li)}
   const n=Object.keys(MP.players).length;$('bMPStart').hidden=!MP.host||n<2;$('bLeave').hidden=!MP.code;$('bHost').disabled=!!MP.code;$('bJoin').disabled=!!MP.code;if($('bQuick'))$('bQuick').disabled=!!MP.code;$('bMPStart').hidden=$('bMPStart').hidden||!!MP.quick;
+  {const inRoom=!!MP.code&&!!MP.id;$('mpSet').hidden=!inRoom;$('mpChat').hidden=!inRoom;
+    document.querySelectorAll('#mpSet button').forEach(b=>{b.disabled=!MP.host;if(!MP.host&&MP.set){const o=b.parentElement.dataset.o;b.classList.toggle('on',String(o==='mpmode'?MP.set.mode:MP.set.dist)===b.dataset.v)}});
+    const st=MP.host?mpSettings():MP.set;$('mpInfo').textContent=st?(MP.host?'You are the host. ':'Set by the host: ')+(st.mode==='sprint'?'Sprint to '+st.dist+' km':'Score attack')+' · '+(DLAB[st.diff]||'Normal')+' · '+BIOMES[st.region].name:'';
+    $('mpSet').querySelector('[data-o=mpdist]').hidden=!!st&&st.mode!=='sprint'}
   if(MP.host&&MP.code&&MP.id&&!MP.quick)mpStatus('Room code: '+MP.code+' · share it with friends'+(n<2?' · waiting for players…':' · '+n+' players ready'))}
 const mpRid=()=>Math.random().toString(36).slice(2,8);
 function mpOK(){if(!mpLocal()&&!window.RTCPeerConnection){mpStatus('Multiplayer works on the website: aaravskillz-jpg.github.io/endless-horizon');return false}return true}
@@ -1613,6 +1670,9 @@ const JOIN_MSG={busy:'That room is racing or full right now. Try again in a minu
 async function mpHost(){if(MP.code||!mpOK())return;mpStatus('Creating room…');for(let i=0;i<3;i++)if(await mpHostCode(mpCodeGen()))return;mpStatus('Could not create a room. Try again.')}
 async function mpJoin(){if(MP.code||!mpOK())return;const code=$('mpCode').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length!==5){mpStatus('Enter the 5-letter room code.');return}
   mpStatus('Connecting…');const r=await mpJoinCode(code);if(r==='joined'){mpStatus('Joined room '+code+'. Waiting for the host to start…');mpRender()}else mpStatus(JOIN_MSG[r])}
+const CHATS=['GG','Good luck!','Nice race!','Rematch?','So close!','Too fast!'];
+function chatButtons(el){el.textContent='';for(const m of CHATS){const b=document.createElement('button');b.type='button';b.textContent=m;b.onclick=()=>{if(!MP.code)return;mpSend({t:'chat',m,n:MP.name});notify('You: '+m,'#c4b5fd');if(!MP.active)mpStatus('You said: '+m)};el.append(b)}}
+chatButtons($('mpChat'));chatButtons($('oChat'));
 const QM_ROOMS=['QUIK1','QUIK2','QUIK3','QUIK4','QUIK5','QUIK6'];
 async function mpQuick(){if(MP.code||!mpOK())return;$('bQuick').disabled=true;mpStatus('Looking for a race…');
   try{for(const code of QM_ROOMS){const r=await mpJoinCode(code);
@@ -1631,20 +1691,25 @@ function mpQmStop(){clearInterval(MP.qmT);MP.qmT=0}
 function mpLeave(quiet){mpQmStop();if(MP.pending){const f=MP.pending;MP.pending=null;setTimeout(()=>f('err'),0)}if(!quiet&&MP.code)mpSend({t:MP.host?'close':'bye'});try{MP.peer&&MP.peer.destroy()}catch(e){}try{MP.bc&&MP.bc.close()}catch(e){}
   Object.assign(MP,{peer:null,conns:[],host:false,code:'',players:{},remote:{},bc:null,active:false,results:{},quick:false});mpRender();if(!quiet)mpStatus('')}
 function mpBegin(o){MP.results={};MP.remote={};const region=clamp(+o.region|0,0,BIOMES.length-1),diff=DIFF[o.diff]&&o.diff!=='daily'?o.diff:'normal';
-  startRace({mp:true,seed:(+o.seed|0)||1,region,diff});if(best<CAR().un){cfg.car=0;startRace({mp:true,seed:(+o.seed|0)||1,region,diff})}}
-function mpStartRace(){if(!MP.host)return;const o={t:'start',seed:(Date.now()%2147483000)+1,region:ST.regions.includes(+cfg.region)?+cfg.region:0,diff:cfg.diff};mpSend(o);mpBegin(o)}
+  const mpMode=o.mode==='sprint'?'sprint':'score',mpDist=[2,3,5].includes(+o.dist)?+o.dist:3;MP.race={mode:mpMode,dist:mpDist};
+  const opt={mp:true,seed:(+o.seed|0)||1,region,diff,mpMode,mpDist};
+  startRace(opt);if(best<CAR().un){cfg.car=0;startRace(opt)}}
+function mpStartRace(){if(!MP.host)return;const st=mpSettings();const o={t:'start',seed:(Date.now()%2147483000)+1,region:st.region,diff:st.diff,mode:st.mode,dist:st.dist};mpSend(o);mpBegin(o)}
 function mpSync(dt){const now=performance.now();
   for(const id in MP.remote){const r=MP.remote[id];if(now-r.at>6000){delete MP.remote[id];continue}
     let c=S.cars.find(o=>o.rid===id);if(!c){c={remote:true,rid:id,name:r.n,kind:r.k,col:r.c,dark:shade(r.c,-.28),z:P0+PZ+r.d,pz:0,off:r.x,speed:r.v,w:540,fly:0,cd:0,lc:0};S.cars.push(c)}
     const tz=P0+PZ+r.d+r.v*Math.min(1,(now-r.at)/1000);c.z+=(tz-c.z)*Math.min(1,dt*6);c.off+=(clamp(r.x,-2.3,2.3)-c.off)*Math.min(1,dt*8);c.speed=r.v}
   S.cars=S.cars.filter(c=>!c.remote||MP.remote[c.rid]);
-  MP.stT-=dt;if(MP.stT<=0&&mode==='play'){MP.stT=1/12;mpSend({t:'st',d:Math.round(S.pos-P0),x:+S.x.toFixed(3),v:Math.round(S.speed),k:CAR().kind,c:cfg.paint,n:MP.name})}}
+  MP.stT-=dt;if(MP.stT<=0&&mode==='play'){MP.stT=1/12;mpSend({t:'st',d:Math.round(S.pos-P0),x:+S.x.toFixed(3),v:Math.round(S.speed),k:CAR().kind,c:cfg.paint,n:MP.name,sc:Math.floor(S.score)})}}
 function mpResults(){const el=$('mpRes');if(!el)return;if(!MP.active&&!Object.keys(MP.results).length){el.hidden=true;return}
-  el.hidden=false;el.textContent='';const h=document.createElement('h3');h.textContent='Online results';h.style.cssText='font-family:"Racing Sans One",sans-serif;font-weight:400;margin:0 0 6px';el.append(h);
+  const race=MP.race||{mode:'score',dist:3},spr=race.mode==='sprint';
+  el.hidden=false;el.textContent='';const h=document.createElement('h3');h.textContent=spr?'Sprint results · '+race.dist+' km':'Score attack results';h.style.cssText='font-family:"Racing Sans One",sans-serif;font-weight:400;margin:0 0 6px';el.append(h);
   const rows=Object.entries(MP.players).map(([id,p])=>MP.results[id]?Object.assign({id},MP.results[id]):{id,name:p.name,score:-1,dist:0});
   for(const[id,r]of Object.entries(MP.results))if(!rows.find(x=>x.id===id))rows.push(Object.assign({id},r));
-  rows.sort((a,b)=>b.score-a.score);const ul=document.createElement('ul');ul.className='mplist';
-  rows.forEach((r,i)=>{const li=document.createElement('li');li.textContent=(r.score<0?'… ':(i+1)+'. ')+r.name+(r.id===MP.id?' (you)':'')+(r.score<0?' · still racing':' · '+fmt(r.score)+' · '+r.dist.toFixed(2)+' km');ul.append(li)});el.append(ul)}
+  const key=r=>r.score<0?[3,0]:spr?(r.fin>0?[0,r.fin]:[1,-r.dist]):[0,-r.score];
+  rows.sort((a,b)=>{const A=key(a),B=key(b);return A[0]-B[0]||A[1]-B[1]});const ul=document.createElement('ul');ul.className='mplist';
+  rows.forEach((r,i)=>{const li=document.createElement('li'),live=MP.remote[r.id];
+    li.textContent=(r.score<0?'… ':(i+1)+'. ')+r.name+(r.id===MP.id?' (you)':'')+(r.score<0?' · still racing'+(live?' ('+(live.d*.005/1000).toFixed(2)+' km)':''):spr?(r.fin>0?' · '+fmtT(r.fin):' · did not finish · '+r.dist.toFixed(2)+' km'):' · '+fmt(r.score)+' · '+r.dist.toFixed(2)+' km');ul.append(li)});el.append(ul)}
 $('bHost').onclick=mpHost;$('bQuick').onclick=mpQuick;$('bJoin').onclick=mpJoin;$('bLeave').onclick=()=>mpLeave(false);$('bMPStart').onclick=mpStartRace;
 addEventListener('pagehide',()=>{if(MP.code)mpLeave(false)});
 let LAST={};
@@ -1658,8 +1723,9 @@ function toMenu(){if(CH){const c=$('chal');c.hidden=false;c.textContent='';const
 function setPause(p){if(mode!=='play')return;paused=p;$('pause').hidden=!p;if(p)musStop();else musStart();if(p){$('bResume').focus();if(engG)engG.gain.value=0;sirenOn(false)}else if(S.chase)sirenOn(true)}
 function setMute(m){muted=m;try{localStorage.setItem('eh_mute',m?'1':'0')}catch(e){}if(master)master.gain.value=m?0:.5;$('bMute').textContent=m?'MUTE':'SND'}
 $('bStart').onclick=()=>startRace({});$('bRestart').onclick=()=>{if(MP.active)return;startRace(LAST)};
-$('bAgain').onclick=()=>{if(MP.active){MP.active=false;toMenu();openTab('tMP');if(MP.host)mpLobby()}else startRace(LAST)};
+$('bAgain').onclick=()=>{if(MP.active&&MP.host&&Object.keys(MP.players).length>=2){MP.active=false;mpStartRace();return}if(MP.active){MP.active=false;toMenu();openTab('tMP');if(MP.host)mpLobby()}else startRace(LAST)};
 $('bDaily').onclick=()=>{const d=dayInfo();startRace({daily:true,seed:d.seed,region:d.region,mods:d.mods.map(m=>m[0]),km:d.km,key:d.key,n:d.n})};
+const fmtT=t=>Math.floor(t/60)+':'+(t%60).toFixed(1).padStart(4,'0');
 const GAME_URL='https://aaravskillz-jpg.github.io/endless-horizon/';
 function shareText(){const km=runKm();
   if(S.daily){const f=clamp(km/GO.km,0,1),n=Math.round(f*10);

@@ -2,6 +2,11 @@
 
 The same list appears in the game under **What's new**. It's kept in `src/game.html` between `CHANGELOG-START` and `CHANGELOG-END`.
 
+## 1.13 · 2026-12-18
+- Fixed a rare freeze after a long lag spike (the road ahead is now always built before the car moves)
+- Top high scores board with names and difficulty, beside the daily challenge; filter by difficulty on the Leaderboard tab
+- Multiplayer: Sprint mode (first to 2, 3 or 5 km), host settings shown to everyone, live standings, finish times, Rematch and quick chat
+
 ## 1.12 · 2026-12-18
 - Smoother on low-end phones: lighting effects are reused instead of rebuilt every frame
 
