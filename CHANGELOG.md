@@ -2,6 +2,9 @@
 
 The same list appears in the game under **What's new**. It's kept in `src/game.html` between `CHANGELOG-START` and `CHANGELOG-END`.
 
+## 1.16 · 2026-12-19
+- Press Escape to close the driver name screen
+
 ## 1.15 · 2026-12-18
 - Past daily winners: see who won each of the last 14 daily challenges on the Leaderboard tab
 - Yesterday's winner is shown on the daily challenge card

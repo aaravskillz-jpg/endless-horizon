@@ -150,6 +150,9 @@ async function quitToMenu(p) { await p.click('#bPause'); await p.click('#bQuit')
     ok(await p.isVisible('#nameGate'), 'daily started without asking for a driver name');
     await p.fill('#gateIn', 'x'); await p.click('#gateGo'); await sleep(300);
     ok(await p.isVisible('#nameGate') && /3 to 16/.test(await p.textContent('#gateMsg')), 'bad name accepted');
+    await p.press('#gateIn', 'Escape'); await sleep(200);
+    ok(await p.isHidden('#nameGate') && await p.isVisible('#menu'), 'Escape did not close the name screen');
+    await p.click('#bDaily'); await sleep(400);
     await p.fill('#gateIn', 'Gate Tester'); await p.click('#gateGo'); await sleep(8000); await alive(p);
     ok((await p.textContent('#pName')) === 'Gate Tester', 'gate name not saved');
     ok(await eh(p, () => window.__eh.S.daily), 'not in daily mode');

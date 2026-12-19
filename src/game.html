@@ -552,18 +552,14 @@ kbd{display:inline-block;min-width:24px;padding:0 6px;border-radius:6px;backgrou
 {
 const $=id=>document.getElementById(id);
 /* CHANGELOG-START (newest first; the daily maintenance task adds entries here) */
-const VERSION='1.15';
+const VERSION='1.16';
 const CHANGES=[
+ ['1.16','2026-12-19',['Press Escape to close the driver name screen']],
  ['1.15','2026-12-18',['Past daily winners: see who won each of the last 14 daily challenges on the Leaderboard tab','Yesterday\'s winner is shown on the daily challenge card','Every driver picks a name before their first race']],
  ['1.14','2026-12-18',['Smoother on phones and iPads: automatic graphics quality, plus a Graphics setting','Four new maps: Jungle Falls, Harbor Docks, Windmill Fields and Cyber Grid','Four new cars: NPC Sedan, Brainrot Buggy, Main Character and Rizz Rocket','More physics: air time over crests, crosswinds, aquaplaning puddles, crashes that knock cars sideways','Leaderboard: today, this week and all time, plus your own rank even outside the top 50','Pick your driver name before the daily challenge and online races']],
  ['1.13','2026-12-18',['Fixed a rare freeze after a long lag spike','Top high scores board with names and difficulty, right beside the daily challenge','Filter the high scores by difficulty','Multiplayer Sprint mode: first to 2, 3 or 5 km wins','Live standings, finish times, Rematch button and quick chat in multiplayer']],
  ['1.12','2026-12-18',['Smoother on low-end phones: lighting effects are reused instead of rebuilt every frame']],
- ['1.11','2026-12-17',['The global leaderboard is live: see how you rank against every driver','Your driver name is now reserved for you worldwide']],
- ['1.10','2026-12-14',['Quick match: jump into a race with other players, no code needed','Share your run, plus a Wordle-style result for the daily challenge','Challenge links: send a friend your score to beat','Report a bug link and this What\'s new panel','Automatic daily testing so bugs get caught and fixed']],
- ['1.9','2026-12-06',['Turbo is now Turbo Rush: unstoppable, smashes traffic, refills nitro','Fixed HUD labels wrapping onto two lines']],
- ['1.8','2026-12-04',['Unique driver names','Daily challenge and top racer leaderboards','Main screen fits laptop screens']],
- ['1.7','2026-12-03',['Drift phonk and synthwave soundtrack','Six new cars','Perfect starts, backfire pops and slow-mo near misses']],
- ['1.6','2026-12-02',['Daily challenge','Easy and Extreme modes','Online multiplayer rooms']]];
+ ['1.11','2026-12-17',['The global leaderboard is live: see how you rank against every driver','Your driver name is now reserved for you worldwide']]];
 /* CHANGELOG-END */
 const QS=new URLSearchParams(location.search),AUTO=QS.has('autopilot');
 const CH=(()=>{const b=parseInt(QS.get('beat')||'',10),by=(QS.get('by')||'').trim();return b>0&&b<5e6?{score:b,by:/^[A-Za-z0-9_ ]{3,16}$/.test(by)?by:'A friend'}:null})();
@@ -1614,6 +1610,7 @@ if(cfg.preg&&cfg.preg===cfg.pname)cfg.nameOK=true;
 function needName(next){if(cfg.nameOK)return next();gateNext=next;$('gateIn').value=cfg.pname;$('gateMsg').textContent='';$('menu').hidden=true;$('nameGate').hidden=false;setTimeout(()=>{$('gateIn').focus();$('gateIn').select()},50)}
 function gateClose(){$('nameGate').hidden=true;$('menu').hidden=false;gateNext=null}
 $('gateBack').onclick=gateClose;
+$('nameGate').addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();gateClose()}});
 $('gateRand').onclick=()=>{$('gateIn').value=genName();$('gateMsg').textContent=''};
 $('gateForm').onsubmit=async e=>{e.preventDefault();const n=$('gateIn').value.trim().replace(/\s+/g,' '),msg=$('gateMsg');
   if(!NAME_RE.test(n)){msg.textContent='Use 3 to 16 letters, numbers, spaces or _';return}
