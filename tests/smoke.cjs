@@ -91,7 +91,8 @@ const gameURL = (q = '') => 'file://' + ROOT + '/index.html?debug=1' + q;
 async function alive(p) {
   const sig = () => p.evaluate(() => { const c = document.getElementById('c'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let h = 0; for (let i = 0; i < d.length; i += 4097) h = (h * 31 + d[i]) | 0; return h; });
   const a = await sig(); await sleep(450); const b = await sig();
-  if (a === b) throw new Error('game froze (canvas stopped changing)');
+  // after a crash the scene behind the results panel can settle and stop moving; that is not a freeze
+  if (a === b && !(await p.evaluate(() => window.__eh && window.__eh.mode === 'over' && !document.getElementById('over').hidden))) throw new Error('game froze (canvas stopped changing)');
 }
 const eh = (p, expr) => p.evaluate(expr);
 function noErrors(p) { if (p.errs.length) throw new Error(p.errs.slice(0, 3).join(' | ')); }
