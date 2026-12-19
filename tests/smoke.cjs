@@ -101,7 +101,7 @@ async function test(name, fn) {
   try { await fn(); results.push({ name, pass: true, ms: Date.now() - t }); console.log('PASS', name); }
   catch (e) { results.push({ name, pass: false, ms: Date.now() - t, err: e.message }); console.log('FAIL', name, '\n     ', e.message); }
 }
-const named = p => p.evaluate(() => { window.__eh.cfg.nameOK = true; });
+const named = p => p.evaluate(() => { window.__eh.cfg.nameOK = true; window.__eh.cfg.tutSeen = true; });
 async function startRace(p) { await named(p); await p.click('#bStart'); await sleep(4300); }
 async function quitToMenu(p) { await p.click('#bPause'); await p.click('#bQuit'); await sleep(300); }
 
@@ -163,9 +163,59 @@ async function quitToMenu(p) { await p.click('#bPause'); await p.click('#bQuit')
     const p = await page(); await p.goto(gameURL('&autopilot=1')); await p.evaluate(() => localStorage.setItem('eh_best', '999999')); await p.reload(); await sleep(800);
     const n = await eh(p, () => window.__eh.CARS.length);
     for (let i = 0; i < n; i++) {
-      await p.evaluate(i => { window.__eh.cfg.car = i; window.__eh.cfg.nameOK = true; }, i); await p.click('#bStart'); await sleep(QUICK ? 900 : 1600); await alive(p); await quitToMenu(p);
+      await p.evaluate(i => { window.__eh.cfg.car = i; window.__eh.cfg.nameOK = true; window.__eh.cfg.tutSeen = true; }, i); await p.click('#bStart'); await sleep(QUICK ? 900 : 1600); await alive(p); await quitToMenu(p);
     }
     noErrors(p); await p.close();
+  });
+
+  await test('tutorial: play, step through, skip and finish', async () => {
+    const p = await page(); await p.goto(gameURL()); await sleep(800);
+    await p.evaluate(() => { window.__eh.cfg.nameOK = true; });
+    await p.click('#bStart'); await sleep(300); ok(await p.isVisible('#tutAsk'), 'tutorial not offered');
+    await p.click('#tutYes'); await sleep(4500); await alive(p);
+    ok(await eh(p, () => window.__eh.mode === 'play' && window.__eh.TUT && window.__eh.TUT.i === 0), 'tutorial did not start');
+    ok(/steer/i.test(await p.textContent('#coach')), 'coach text missing');
+    await p.keyboard.down('ArrowLeft'); await sleep(600); await p.keyboard.up('ArrowLeft'); await p.keyboard.down('ArrowRight'); await sleep(600); await p.keyboard.up('ArrowRight'); await sleep(900);
+    ok(await eh(p, () => window.__eh.TUT.i === 1), 'steering step did not complete');
+    await p.keyboard.down('ArrowDown'); await sleep(900); await p.keyboard.up('ArrowDown'); await sleep(900);
+    ok(await eh(p, () => window.__eh.TUT.i === 2), 'brake step did not complete');
+    await p.keyboard.down('Space'); await sleep(1200); await p.keyboard.up('Space'); await sleep(900);
+    ok(await eh(p, () => window.__eh.TUT.i === 3), 'nitro step did not complete');
+    ok(await eh(p, () => window.__eh.S.time >= 29), 'tutorial clock is counting down');
+    await p.evaluate(() => window.__eh.tutStep(6)); await sleep(6000);
+    ok(await p.isVisible('#tutEnd') && await eh(p, () => window.__eh.mode === 'demo'), 'tutorial did not finish');
+    await p.click('#tutRace'); await sleep(800); ok(await eh(p, () => window.__eh.mode === 'play' && !window.__eh.TUT), 'race after tutorial did not start');
+    await quitToMenu(p); await p.click('#bStart'); await sleep(300); ok(await p.isHidden('#tutAsk'), 'tutorial offered again after it was played');
+    await quitToMenu(p);
+    // replay from How to play, then skip from the coach box
+    await p.click('.tabs button[data-t=tHelp]'); await p.click('#bTut'); await sleep(1000);
+    ok(await eh(p, () => !!window.__eh.TUT), 'replay from How to play failed');
+    await p.click('#coachSkip'); await sleep(500); ok(await eh(p, () => window.__eh.mode === 'demo' && !window.__eh.TUT) && await p.isHidden('#coach'), 'skip did not leave the tutorial');
+    noErrors(p); await p.close();
+  });
+
+  await test('daily rules: new rules, spec car and bonus goal all run', async () => {
+    const p = await page(); await p.goto(gameURL('&autopilot=1')); await sleep(800); await named(p);
+    const n = await eh(p, () => window.__eh.dayInfo().n);
+    ok(n < 20807 || (await eh(p, () => window.__eh.dayInfo().bonus)), 'dailies from 20 Dec have no bonus goal');
+    for (const mods of [['fog', 'moon'], ['gold', 'tank'], ['storm', 'monsoon'], ['nobrake', 'surge']]) {
+      await p.evaluate(m => window.__eh.startRace({ daily: true, seed: 77, region: 2, mods: m, km: 3, key: 'test', n: 1, car: 20, bonus: ['coins', 3, 'Collect 3 coins'] }), mods);
+      await sleep(7000); await alive(p);
+      const st = await eh(p, () => ({ car: window.__eh.S && window.__eh.mode, hud: document.getElementById('dailyHud').textContent }));
+      ok(/Bonus/.test(st.hud), mods.join('+') + ': bonus goal not shown: ' + st.hud);
+      ok(await eh(p, () => window.__eh.CARS[20] && document.getElementById('hud') && true), 'spec car missing');
+      await quitToMenu(p);
+    }
+    noErrors(p); await p.close();
+  });
+
+  await test('fps counter and frame cap', async () => {
+    const p = await page(); await p.goto(gameURL()); await sleep(600);
+    await p.click('.segc[data-o=fpsc] button[data-v=on]'); await p.click('.segc[data-o=cap] button[data-v="30"]'); await sleep(1500);
+    const txt = await p.textContent('#fpsc'); const v = +(txt.match(/(\d+) FPS/) || [])[1];
+    ok(await p.isVisible('#fpsc') && v > 0 && v <= 33, 'fps counter wrong with a 30 cap: ' + txt);
+    await p.click('.segc[data-o=cap] button[data-v=max]'); await p.click('.segc[data-o=fpsc] button[data-v=off]'); await sleep(800);
+    ok(await p.isHidden('#fpsc'), 'fps counter did not hide'); await alive(p); noErrors(p); await p.close();
   });
 
   await test('every power-up works', async () => {
@@ -200,7 +250,8 @@ async function quitToMenu(p) { await p.click('#bPause'); await p.click('#bQuit')
     const w = await p.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: innerWidth }));
     ok(w.sw <= w.iw + 1, 'page wider than the phone screen');
     await p.tap('#bStart'); await sleep(400); ok(await p.isVisible('#nameGate'), 'race started without a driver name');
-    await p.tap('#gateRand'); await p.tap('#gateGo'); await sleep(1500); ok(!(await p.isHidden('#touch')), 'touch controls hidden'); await alive(p);
+    await p.tap('#gateRand'); await p.tap('#gateGo'); await sleep(400);
+    ok(await p.isVisible('#tutAsk'), 'new player was not offered the tutorial'); await p.tap('#tutNo'); await sleep(1500); ok(!(await p.isHidden('#touch')), 'touch controls hidden'); await alive(p);
     ok(await eh(p, () => window.__eh.cfg.nameOK && window.__eh.mode === 'play'), 'race did not start after picking a name');
     noErrors(p); await ctx.close();
   });

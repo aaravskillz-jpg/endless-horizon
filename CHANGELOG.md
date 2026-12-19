@@ -2,6 +2,13 @@
 
 The same list appears in the game under **What's new**. It's kept in `src/game.html` between `CHANGELOG-START` and `CHANGELOG-END`.
 
+## 1.17 · 2026-12-19
+- A short tutorial for new drivers. Play it or skip it, and replay it any time from How to play
+- 8 new daily rules from 20 Dec: Pea soup fog, Moon day, Gold rush, Heavy duty, Storm front, Monsoon, Worn pads and Power surge
+- Some dailies now have a spec car everyone must drive, and every daily has a bonus goal worth +5,000
+- FPS counter and a frame rate setting (30, 60 or Max) under Settings
+- Auto graphics reacts faster when the game starts to stutter
+
 ## 1.16 · 2026-12-19
 - Press Escape to close the driver name screen
 
