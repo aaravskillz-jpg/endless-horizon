@@ -13,6 +13,7 @@
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body.tut #feed{display:none}
+body.tut .tc>.lbl,body.tut #time,body.tut .cpn{display:none}
 @media(max-width:620px){.coach{font-size:12px;padding:5px 6px 5px 9px;gap:6px}.coach button{font-size:11px;padding:4px 7px}}
 #fpsc{position:fixed;left:50%;bottom:max(6px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:30;font:700 11px "Chakra Petch",monospace;color:#a7f3d0;background:rgba(0,0,0,.55);border-radius:6px;padding:1px 7px;pointer-events:none}
 .coach{margin-top:6px;display:inline-flex;align-items:center;gap:10px;max-width:min(560px,92vw);background:rgba(6,6,16,.82);border:1px solid rgba(253,230,138,.45);border-radius:12px;padding:7px 8px 7px 12px;font-size:14px;font-weight:600;color:#fff;pointer-events:auto;text-align:left}
@@ -577,15 +578,14 @@ kbd{display:inline-block;min-width:24px;padding:0 6px;border-radius:6px;backgrou
 {
 const $=id=>document.getElementById(id);
 /* CHANGELOG-START (newest first; the daily maintenance task adds entries here) */
-const VERSION='1.17';
+const VERSION='1.18';
 const CHANGES=[
+ ['1.18','2026-12-20',['Tutorial: nitro now works even if you braked to a stop in the step before','The tutorial hides the race clock, since it never runs out while you learn']],
  ['1.17','2026-12-19',['A short tutorial for new drivers. Play it or skip it, and replay it any time from How to play','8 new daily rules from 20 Dec: Pea soup fog, Moon day, Gold rush, Heavy duty, Storm front, Monsoon, Worn pads and Power surge','Some dailies now have a spec car everyone must drive, and every daily has a bonus goal worth +5,000','FPS counter and a frame rate setting (30, 60 or Max) under Settings','Auto graphics reacts faster when the game starts to stutter']],
  ['1.16','2026-12-19',['Press Escape to close the driver name screen']],
  ['1.15','2026-12-18',['Past daily winners: see who won each of the last 14 daily challenges on the Leaderboard tab','Yesterday\'s winner is shown on the daily challenge card','Every driver picks a name before their first race']],
  ['1.14','2026-12-18',['Smoother on phones and iPads: automatic graphics quality, plus a Graphics setting','Four new maps: Jungle Falls, Harbor Docks, Windmill Fields and Cyber Grid','Four new cars: NPC Sedan, Brainrot Buggy, Main Character and Rizz Rocket','More physics: air time over crests, crosswinds, aquaplaning puddles, crashes that knock cars sideways','Leaderboard: today, this week and all time, plus your own rank even outside the top 50','Pick your driver name before the daily challenge and online races']],
- ['1.13','2026-12-18',['Fixed a rare freeze after a long lag spike','Top high scores board with names and difficulty, right beside the daily challenge','Filter the high scores by difficulty','Multiplayer Sprint mode: first to 2, 3 or 5 km wins','Live standings, finish times, Rematch button and quick chat in multiplayer']],
- ['1.12','2026-12-18',['Smoother on low-end phones: lighting effects are reused instead of rebuilt every frame']],
- ['1.11','2026-12-17',['The global leaderboard is live: see how you rank against every driver','Your driver name is now reserved for you worldwide']]];
+ ['1.13','2026-12-18',['Fixed a rare freeze after a long lag spike','Top high scores board with names and difficulty, right beside the daily challenge','Filter the high scores by difficulty','Multiplayer Sprint mode: first to 2, 3 or 5 km wins','Live standings, finish times, Rematch button and quick chat in multiplayer']]];
 /* CHANGELOG-END */
 const QS=new URLSearchParams(location.search),AUTO=QS.has('autopilot');
 const CH=(()=>{const b=parseInt(QS.get('beat')||'',10),by=(QS.get('by')||'').trim();return b>0&&b<5e6?{score:b,by:/^[A-Za-z0-9_ ]{3,16}$/.test(by)?by:'A friend'}:null})();
@@ -1040,7 +1040,7 @@ function update(dt){
     else if(cfg.trans==='auto'||!play){if(s.rpm>7400&&s.gear<5&&s.shiftT<=0){s.gear++;s.shiftT=.18;if(play){sfx.shift();if(s.rpm>6800){s.pop=.14;noise(.08,.35,500);setTimeout(()=>noise(.06,.25,700),70)}}}else if(s.rpm<3000&&s.gear>0&&s.shiftT<=0){s.gear--;s.shiftT=.12}}
     let a=0;
     if(over)a=-mx*.6;else if(B)a=drifting?-mx*.1:-mx*1.15*(RU('nobrake')?.35:1);else if(car.ev)a=mx*car.acc*1.7*(1-.62*Math.min(1,pct));else if(s.shiftT<=0)a=mx*car.acc*GR[s.gear]*tq(s.rpm);
-    const can=!RU('nonitro')&&N&&s.speed>mx*.15&&s.nitro>0&&(s.boost||s.nitro>=.3);
+    const can=!RU('nonitro')&&N&&(s.speed>mx*.15||GO.tut)&&s.nitro>0&&(s.boost||s.nitro>=.3);
     if(can){if(!s.boost){tone(200,90,.3,'sawtooth',.08);tone(60,30,.4,'sine',.3);s.kick=.45;s.shake=Math.max(s.shake,.12)}s.boost=true;s.nitro=Math.max(0,s.nitro-dt*(car.kind==='roadster'?.18:.3));a+=mx*.75*(car.kind==='rizz'?1.3:1)}else s.boost=false;
     const rush=s.turbo>0;if(rush)a+=mx*.42;
     if(!s.boost&&!rush&&s.rpm>=8000&&a>0)a=0;

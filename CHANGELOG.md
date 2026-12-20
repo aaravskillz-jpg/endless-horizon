@@ -2,6 +2,10 @@
 
 The same list appears in the game under **What's new**. It's kept in `src/game.html` between `CHANGELOG-START` and `CHANGELOG-END`.
 
+## 1.18 · 2026-12-20
+- Tutorial: nitro now works even if you braked to a stop in the step before
+- The tutorial hides the race clock, since it never runs out while you learn
+
 ## 1.17 · 2026-12-19
 - A short tutorial for new drivers. Play it or skip it, and replay it any time from How to play
 - 8 new daily rules from 20 Dec: Pea soup fog, Moon day, Gold rush, Heavy duty, Storm front, Monsoon, Worn pads and Power surge

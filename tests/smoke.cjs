@@ -176,16 +176,17 @@ async function quitToMenu(p) { await p.click('#bPause'); await p.click('#bQuit')
     await p.click('#tutYes'); await sleep(4500); await alive(p);
     ok(await eh(p, () => window.__eh.mode === 'play' && window.__eh.TUT && window.__eh.TUT.i === 0), 'tutorial did not start');
     ok(/steer/i.test(await p.textContent('#coach')), 'coach text missing');
+    ok(await p.isHidden('#time'), 'race clock shown during the tutorial');
     await p.keyboard.down('ArrowLeft'); await sleep(600); await p.keyboard.up('ArrowLeft'); await p.keyboard.down('ArrowRight'); await sleep(600); await p.keyboard.up('ArrowRight'); await sleep(900);
     ok(await eh(p, () => window.__eh.TUT.i === 1), 'steering step did not complete');
-    await p.keyboard.down('ArrowDown'); await sleep(900); await p.keyboard.up('ArrowDown'); await sleep(900);
+    await p.keyboard.down('ArrowDown'); await sleep(2500); await p.keyboard.up('ArrowDown'); await sleep(900); // brake to a near stop: nitro must still work next
     ok(await eh(p, () => window.__eh.TUT.i === 2), 'brake step did not complete');
     await p.keyboard.down('Space'); await sleep(1200); await p.keyboard.up('Space'); await sleep(900);
     ok(await eh(p, () => window.__eh.TUT.i === 3), 'nitro step did not complete');
     ok(await eh(p, () => window.__eh.S.time >= 29), 'tutorial clock is counting down');
     await p.evaluate(() => window.__eh.tutStep(6)); await sleep(6000);
     ok(await p.isVisible('#tutEnd') && await eh(p, () => window.__eh.mode === 'demo'), 'tutorial did not finish');
-    await p.click('#tutRace'); await sleep(800); ok(await eh(p, () => window.__eh.mode === 'play' && !window.__eh.TUT), 'race after tutorial did not start');
+    await p.click('#tutRace'); await sleep(800); ok(await eh(p, () => window.__eh.mode === 'play' && !window.__eh.TUT), 'race after tutorial did not start'); ok(await p.isVisible('#time'), 'race clock hidden in a normal race');
     await quitToMenu(p); await p.click('#bStart'); await sleep(300); ok(await p.isHidden('#tutAsk'), 'tutorial offered again after it was played');
     await quitToMenu(p);
     // replay from How to play, then skip from the coach box
