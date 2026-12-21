@@ -2,6 +2,9 @@
 
 The same list appears in the game under **What's new**. It's kept in `src/game.html` between `CHANGELOG-START` and `CHANGELOG-END`.
 
+## 1.19 · 2026-12-21
+- Press Escape to close the tutorial question and the tutorial complete screen
+
 ## 1.18 · 2026-12-20
 - Tutorial: nitro now works even if you braked to a stop in the step before
 - The tutorial hides the race clock, since it never runs out while you learn

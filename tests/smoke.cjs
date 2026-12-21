@@ -173,6 +173,8 @@ async function quitToMenu(p) { await p.click('#bPause'); await p.click('#bQuit')
     const p = await page(); await p.goto(gameURL()); await sleep(800);
     await p.evaluate(() => { window.__eh.cfg.nameOK = true; });
     await p.click('#bStart'); await sleep(300); ok(await p.isVisible('#tutAsk'), 'tutorial not offered');
+    await p.keyboard.press('Escape'); await sleep(200); ok(await p.isHidden('#tutAsk') && await p.isVisible('#menu'), 'Escape did not close the tutorial question');
+    await p.click('#bStart'); await sleep(300); ok(await p.isVisible('#tutAsk'), 'tutorial not offered again after Escape');
     await p.click('#tutYes'); await sleep(4500); await alive(p);
     ok(await eh(p, () => window.__eh.mode === 'play' && window.__eh.TUT && window.__eh.TUT.i === 0), 'tutorial did not start');
     ok(/steer/i.test(await p.textContent('#coach')), 'coach text missing');
